@@ -1,0 +1,269 @@
+{
+  "module_name": "Academic Risk Detection",
+  "algorithm": "Logistic Regression (Class-Weighted)",
+  "dataset": {
+    "name": "UCI Student Performance \u2014 Mathematics (student-mat.csv)",
+    "citation": "Cortez, P. (2008). Student Performance. UCI Machine Learning Repository. DOI: 10.24432/C5TG7T.",
+    "license": "CC BY 4.0",
+    "total_records": 395,
+    "at_risk_records": 130,
+    "pass_records": 265,
+    "at_risk_prevalence": 0.3291,
+    "target_rule": "At Risk (G3 < 10) vs Likely to Pass (G3 >= 10)",
+    "training_samples": 316,
+    "testing_samples": 79
+  },
+  "decision_threshold": 0.45,
+  "evaluation": {
+    "logistic_regression": {
+      "threshold": 0.45,
+      "precision_at_risk": 0.5588,
+      "recall_at_risk": 0.7308,
+      "f1_score": 0.6333,
+      "balanced_accuracy": 0.7239,
+      "roc_auc": 0.7565,
+      "pr_auc": 0.6141,
+      "brier_score": 0.2006,
+      "actual_at_risk_count": 26,
+      "actual_pass_count": 53,
+      "true_positives": 19,
+      "false_positives": 15,
+      "true_negatives": 38,
+      "false_negatives": 7,
+      "confusion_matrix": {
+        "true_negatives": 38,
+        "false_positives": 15,
+        "false_negatives": 7,
+        "true_positives": 19
+      }
+    },
+    "cross_validation_5fold": {
+      "cv_roc_auc": 0.6725,
+      "cv_pr_auc": 0.5151,
+      "cv_f1": 0.5316,
+      "cv_balanced_accuracy": 0.6378,
+      "cv_precision": 0.4737,
+      "cv_recall": 0.6058
+    },
+    "dummy_baseline": {
+      "threshold": 0.5,
+      "precision_at_risk": 0.0,
+      "recall_at_risk": 0.0,
+      "f1_score": 0.0,
+      "balanced_accuracy": 0.5,
+      "roc_auc": 0.5,
+      "pr_auc": 0.3291,
+      "brier_score": 0.3291,
+      "actual_at_risk_count": 26,
+      "actual_pass_count": 53,
+      "true_positives": 0,
+      "false_positives": 0,
+      "true_negatives": 53,
+      "false_negatives": 26,
+      "confusion_matrix": {
+        "true_negatives": 53,
+        "false_positives": 0,
+        "false_negatives": 26,
+        "true_positives": 0
+      }
+    }
+  },
+  "intercept": 0.0746,
+  "feature_impacts": [
+    {
+      "feature": "age",
+      "display_name": "Student Age",
+      "coefficient": 0.3504,
+      "odds_ratio": 1.4196,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "studytime",
+      "display_name": "Weekly Study Time",
+      "coefficient": -0.0398,
+      "odds_ratio": 0.961,
+      "impact_direction": "Reduces Risk"
+    },
+    {
+      "feature": "failures",
+      "display_name": "Past Class Failures",
+      "coefficient": 0.6279,
+      "odds_ratio": 1.8737,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "absences",
+      "display_name": "School Absences",
+      "coefficient": 0.107,
+      "odds_ratio": 1.113,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "schoolsup_yes",
+      "display_name": "School Extra Support (Yes)",
+      "coefficient": 0.8424,
+      "odds_ratio": 2.3219,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "famsup_yes",
+      "display_name": "Family Educational Support (Yes)",
+      "coefficient": 0.5124,
+      "odds_ratio": 1.6693,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "paid_yes",
+      "display_name": "Extra Paid Classes (Yes)",
+      "coefficient": -0.0204,
+      "odds_ratio": 0.9798,
+      "impact_direction": "Reduces Risk"
+    },
+    {
+      "feature": "activities_yes",
+      "display_name": "Extracurricular Activities (Yes)",
+      "coefficient": 0.182,
+      "odds_ratio": 1.1996,
+      "impact_direction": "Increases Risk"
+    },
+    {
+      "feature": "higher_yes",
+      "display_name": "Wants Higher Education (Yes)",
+      "coefficient": -0.5302,
+      "odds_ratio": 0.5885,
+      "impact_direction": "Reduces Risk"
+    },
+    {
+      "feature": "internet_yes",
+      "display_name": "Home Internet Access (Yes)",
+      "coefficient": -0.1803,
+      "odds_ratio": 0.835,
+      "impact_direction": "Reduces Risk"
+    }
+  ],
+  "feature_ranges": {
+    "age": {
+      "type": "numerical",
+      "min": 15,
+      "max": 22,
+      "median": 17
+    },
+    "studytime": {
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 1,
+          "label": "< 2 hrs/week"
+        },
+        {
+          "value": 2,
+          "label": "2\u20135 hrs/week"
+        },
+        {
+          "value": 3,
+          "label": "5\u201310 hrs/week"
+        },
+        {
+          "value": 4,
+          "label": "> 10 hrs/week"
+        }
+      ],
+      "default": 2
+    },
+    "failures": {
+      "type": "ordinal",
+      "options": [
+        {
+          "value": 0,
+          "label": "None (0)"
+        },
+        {
+          "value": 1,
+          "label": "One (1)"
+        },
+        {
+          "value": 2,
+          "label": "Two (2)"
+        },
+        {
+          "value": 3,
+          "label": "Three or more (3)"
+        }
+      ],
+      "default": 0
+    },
+    "absences": {
+      "type": "numerical",
+      "min": 0,
+      "max": 75,
+      "median": 4
+    },
+    "schoolsup": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    },
+    "famsup": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    },
+    "paid": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    },
+    "activities": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    },
+    "higher": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    },
+    "internet": {
+      "type": "binary",
+      "options": [
+        "no",
+        "yes"
+      ]
+    }
+  },
+  "input_defaults": {
+    "age": 17,
+    "studytime": 2,
+    "failures": 0,
+    "absences": 4,
+    "schoolsup": "no",
+    "famsup": "yes",
+    "paid": "no",
+    "activities": "no",
+    "higher": "yes",
+    "internet": "yes"
+  },
+  "features_list": [
+    "age",
+    "studytime",
+    "failures",
+    "absences",
+    "schoolsup",
+    "famsup",
+    "paid",
+    "activities",
+    "higher",
+    "internet"
+  ],
+  "model_ready": true
+}

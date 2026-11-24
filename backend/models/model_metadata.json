@@ -1,0 +1,223 @@
+{
+  "project_name": "ScorePredict \u2014 Student Performance Score Predictor",
+  "algorithm": "Multiple Linear Regression",
+  "dataset_source": "Student Performance Factors (Kaggle)",
+  "target_variable": "Exam_Score",
+  "selected_features": [
+    "Hours_Studied",
+    "Attendance",
+    "Previous_Scores",
+    "Sleep_Hours",
+    "Tutoring_Sessions",
+    "Extracurricular_Activities",
+    "Access_to_Resources",
+    "Parental_Involvement"
+  ],
+  "numerical_features": [
+    "Hours_Studied",
+    "Attendance",
+    "Previous_Scores",
+    "Sleep_Hours",
+    "Tutoring_Sessions"
+  ],
+  "categorical_features": [
+    "Extracurricular_Activities",
+    "Access_to_Resources",
+    "Parental_Involvement"
+  ],
+  "training_samples": 5284,
+  "testing_samples": 1322,
+  "cleaning_info": {
+    "initial_records": 6607,
+    "cleaned_records": 6606,
+    "removed_records": 1,
+    "full_duplicates": 0,
+    "missing_values": {
+      "Hours_Studied": 0,
+      "Attendance": 0,
+      "Previous_Scores": 0,
+      "Sleep_Hours": 0,
+      "Tutoring_Sessions": 0,
+      "Extracurricular_Activities": 0,
+      "Access_to_Resources": 0,
+      "Parental_Involvement": 0,
+      "Exam_Score": 0
+    }
+  },
+  "evaluation_metrics": {
+    "mae": 0.9097,
+    "mse": 3.2857,
+    "rmse": 1.8127,
+    "r2_score": 0.7515,
+    "cv_r2_mean": 0.6563,
+    "cv_r2_std": 0.0646
+  },
+  "model_comparison": {
+    "baseline_5_features": {
+      "model_name": "Five-Feature Baseline Model",
+      "features": [
+        "Hours_Studied",
+        "Attendance",
+        "Previous_Scores",
+        "Sleep_Hours",
+        "Extracurricular_Activities"
+      ],
+      "features_count": 5,
+      "r2_score": 0.6584,
+      "mae": 1.3242,
+      "mse": 4.5179,
+      "rmse": 2.1255,
+      "cv_r2_mean": 0.5673,
+      "cv_r2_std": 0.0526,
+      "max_prediction_observed": 77.03,
+      "theoretical_ceiling": 79.61,
+      "predictions_gt_80_count": 0
+    },
+    "production_8_features": {
+      "model_name": "Eight-Feature Production Model",
+      "features": [
+        "Hours_Studied",
+        "Attendance",
+        "Previous_Scores",
+        "Sleep_Hours",
+        "Tutoring_Sessions",
+        "Extracurricular_Activities",
+        "Access_to_Resources",
+        "Parental_Involvement"
+      ],
+      "features_count": 8,
+      "r2_score": 0.7515,
+      "mae": 0.9097,
+      "mse": 3.2857,
+      "rmse": 1.8127,
+      "cv_r2_mean": 0.6563,
+      "cv_r2_std": 0.0646,
+      "max_prediction_observed": 79.27,
+      "theoretical_ceiling": 84.73,
+      "predictions_gt_80_count": 0
+    }
+  },
+  "high_score_analysis": {
+    "actual_gt_80_count": 42,
+    "actual_gt_80_pct": 0.64,
+    "actual_gt_85_count": 33,
+    "actual_gt_90_count": 21,
+    "predicted_gt_80_count": 0,
+    "max_prediction_observed": 79.27,
+    "theoretical_ceiling": 84.73,
+    "can_predict_above_80": true
+  },
+  "intercept": 64.6322,
+  "coefficients": {
+    "Hours_Studied": 1.7417,
+    "Attendance": 2.2908,
+    "Previous_Scores": 0.6889,
+    "Sleep_Hours": -0.0131,
+    "Tutoring_Sessions": 0.6002,
+    "Extracurricular_Activities_Yes": 0.5816,
+    "Access_to_Resources_Medium": 1.1323,
+    "Access_to_Resources_High": 2.1027,
+    "Parental_Involvement_Medium": 0.9679,
+    "Parental_Involvement_High": 2.041
+  },
+  "scaler_params": {
+    "mean": [
+      20.009084027252083,
+      79.99507948523845,
+      75.03425435276306,
+      7.022142316426949,
+      1.4911052233156699
+    ],
+    "scale": [
+      5.9672263493240605,
+      11.533201521382479,
+      14.363157828059443,
+      1.4697562552492998,
+      1.2326449981345649
+    ]
+  },
+  "feature_ranges": {
+    "Hours_Studied": {
+      "min": 1.0,
+      "max": 44.0,
+      "mean": 20.01,
+      "median": 20.0,
+      "std": 5.97
+    },
+    "Attendance": {
+      "min": 60.0,
+      "max": 100.0,
+      "mean": 80.0,
+      "median": 80.0,
+      "std": 11.53
+    },
+    "Previous_Scores": {
+      "min": 50.0,
+      "max": 100.0,
+      "mean": 75.03,
+      "median": 75.0,
+      "std": 14.36
+    },
+    "Sleep_Hours": {
+      "min": 4.0,
+      "max": 10.0,
+      "mean": 7.02,
+      "median": 7.0,
+      "std": 1.47
+    },
+    "Tutoring_Sessions": {
+      "min": 0.0,
+      "max": 8.0,
+      "mean": 1.49,
+      "median": 1.0,
+      "std": 1.23
+    },
+    "Extracurricular_Activities": {
+      "options": [
+        "No",
+        "Yes"
+      ]
+    },
+    "Access_to_Resources": {
+      "options": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    },
+    "Parental_Involvement": {
+      "options": [
+        "Low",
+        "Medium",
+        "High"
+      ]
+    }
+  },
+  "input_defaults": {
+    "Hours_Studied": 20.0,
+    "Attendance": 80.0,
+    "Previous_Scores": 75.0,
+    "Sleep_Hours": 7.0,
+    "Tutoring_Sessions": 1,
+    "Extracurricular_Activities": "Yes",
+    "Access_to_Resources": "Medium",
+    "Parental_Involvement": "Medium"
+  },
+  "score_bands": {
+    "strong": {
+      "min": 75,
+      "max": 100,
+      "label": "Strong"
+    },
+    "on_track": {
+      "min": 50,
+      "max": 74.99,
+      "label": "On Track"
+    },
+    "at_risk": {
+      "min": 0,
+      "max": 49.99,
+      "label": "At Risk"
+    }
+  }
+}
