@@ -57,12 +57,15 @@ ScorePredict resolves both challenges by coupling an explainable 8-feature conti
   - **What-If Insights (`WhatIfInsights`):** 8 counterfactual scenario cards running actual `pipeline.predict()` calls within dataset bounds (displaying `"Maximum boundary reached"` when already at ceiling).
   - **Reset & Generate Random:** Restores training medians/modes (`Reset`) or samples a genuine cleaned CSV row via `POST /random-profile` without leaking `Exam_Score`.
   - **Pipeline Switcher & Additional 4-Feature Model (`ExperimentalPredictorPanel`):** Switches cleanly between **`Standard 8-Feature Model`** (default) and **`Additional 4-Feature Model`** (`4-FEATURE` badge), rendering **`Additional 4-Feature Harmonized Model`** (`MULTI-DATASET` badge) with `1`-step `Previous_Scores` and `0.1`-step `Attendance`/`Hours_Studied` sliders, binary `Tutoring` Yes/No toggle, **Reset**, **Generate Random** (`POST /experimental/random-profile`), Raw Model Output + `[0, 100]` display clipping note, and a **Dataset & Validation Note**.
-- **Early Academic Risk Screening (`/risk-assessment`):**
+- **Early Academic Risk Screening (`/risk-assessment`, tagged `Experimental Feature`):**
+  - Marked with an `Experimental` badge in navigation and `EXPERIMENTAL FEATURE` tag in the UI header/dashboard as a secondary companion to the primary Linear Regression project.
   - 10 pre-examination behavioral/support inputs from the UCI Mathematics domain (excluding `G1`, `G2`, `G3`).
   - Probability progress meter compared visually against the **`45%` (`0.45`) decision threshold**.
   - Non-judgmental screening headlines (`Academic Support Recommended` vs `Lower Predicted Academic Risk`), educational disclaimer, random UCI profile sampling (`/risk/random-profile`), and tailored **Recommended Support Actions**.
-- **Comprehensive Analytics Dashboard (`/insights`):**
-  - Dataset provenance, score distribution histogram, 5-vs-8 regression comparison table, high-score ceiling analysis, Pearson correlations, bivariate trend charts (study hours & attendance), regression coefficients, plus UCI risk metrics, side-by-side Confusion Matrices (Logistic vs Dummy), and odds ratios.
+- **Linear Regression & Model Insights (`/insights`):**
+  - Prominent **8-Feature Multiple Linear Regression Showcase** up front displaying `Test R²` (`0.7515`), `MAE` (`0.9097 pts`), `RMSE` (`1.8127 pts`), `5-Fold CV R²` (`0.6563`), and the live fitted standardized OLS equation.
+  - Dataset provenance, score distribution histogram, `5F vs 8F Primary vs Additional 4F` Linear Regression comparison table, high-score ceiling analysis, Pearson correlations, **all 4** numerical bivariate trend charts (`Hours_Studied`, `Attendance`, `Previous_Scores`, `Tutoring_Sessions`), and standardized regression coefficients.
+  - UCI Risk Classifier section clearly separated and badged **`EXPERIMENTAL FEATURE`** alongside Confusion Matrices (Logistic vs Dummy) and odds ratios.
 
 ---
 

@@ -160,12 +160,12 @@ export default function Predict() {
           Prediction Dashboard
         </h1>
         <p style={{ fontSize: '14px', color: 'var(--color-muted-text)' }}>
-          Enter student academic indicators to evaluate predicted examination performance using the eight-factor linear regression model.
+          Enter student academic indicators to evaluate predicted examination performance using the primary eight-factor Multiple Linear Regression model.
         </p>
         <div style={{ marginTop: '8px', padding: '8px 12px', backgroundColor: 'var(--color-primary-tint)', borderRadius: '6px', fontSize: '12px', color: 'var(--color-primary)', display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <span>Score prediction and academic risk assessment use independent datasets.</span>
+          <span>Score prediction (Multiple Linear Regression) and academic risk screening use independent datasets.</span>
           <Link to="/risk-assessment" style={{ fontWeight: 600, textDecoration: 'underline', color: 'var(--color-primary)' }}>
-            Switch to Academic Risk Assessment &rarr;
+            Explore Academic Risk Assessment (Experimental Feature) &rarr;
           </Link>
         </div>
       </div>

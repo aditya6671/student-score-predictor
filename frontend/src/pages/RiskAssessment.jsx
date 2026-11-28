@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Shuffle,
   AlertTriangle,
@@ -167,13 +168,24 @@ export default function RiskAssessment() {
   return (
     <div>
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ fontSize: '28px', lineHeight: '34px', marginBottom: '6px' }}>
-          Academic Risk Assessment
-        </h1>
-        <p style={{ fontSize: '14px', color: 'var(--color-muted-text)', maxWidth: '800px' }}>
-          Early-warning screening module trained on the UCI Student Performance (Mathematics) dataset to identify students at potential academic risk (final grade G3 &lt; 10 / 20) and generate constructive support actions.
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '6px' }}>
+          <h1 style={{ fontSize: '28px', lineHeight: '34px' }}>
+            Academic Risk Assessment
+          </h1>
+          <span
+            className="badge badge-ontrack"
+            style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em' }}
+          >
+            EXPERIMENTAL FEATURE
+          </span>
+        </div>
+        <p style={{ fontSize: '14px', color: 'var(--color-muted-text)', maxWidth: '820px' }}>
+          Secondary experimental screening module built alongside the primary Multiple Linear Regression score predictor, trained independently on the UCI Student Performance (Mathematics) dataset to flag potential academic risk (final grade G3 &lt; 10 / 20) and suggest support actions.
         </p>
-        <div style={{ marginTop: '8px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ marginTop: '10px', display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+          <span className="badge badge-ontrack" style={{ fontSize: '11px', fontWeight: 600 }}>
+            Tag: Experimental Feature
+          </span>
           <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
             Model: Logistic Regression (Class-Weighted)
           </span>
@@ -183,6 +195,12 @@ export default function RiskAssessment() {
           <span className="badge badge-neutral" style={{ fontSize: '11px' }}>
             Threshold: {threshold}
           </span>
+        </div>
+        <div style={{ marginTop: '10px', padding: '8px 12px', backgroundColor: 'var(--color-primary-tint)', borderRadius: '6px', fontSize: '12px', color: 'var(--color-primary)', display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span>Core project model: Multiple Linear Regression (Exam Score 0–100).</span>
+          <Link to="/predict" style={{ fontWeight: 600, textDecoration: 'underline', color: 'var(--color-primary)' }}>
+            Open Primary Score Predictor &rarr;
+          </Link>
         </div>
       </div>
 

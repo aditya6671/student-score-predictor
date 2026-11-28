@@ -691,7 +691,8 @@ The React frontend (frontend/src/) uses Vite and React Router DOM:
 - styles/theme.css & global.css: Design tokens (purple primary #5B3FD6, clean
   white cards #FFFFFF, off-white canvas #F8F7FC, responsive grid-2/3/4).
 - Reusable Components:
-  * Navbar.jsx: Sticky navigation with active tab state and mobile drawer.
+  * Navbar.jsx: Sticky navigation with active tab state, an `Experimental`
+    badge next to Risk Assessment, and mobile drawer.
   * SliderInput.jsx: Range slider with configurable step (1 or 0.1) and dynamic
     purple fill percentage bar `((value - min) / (max - min)) * 100`.
   * ScoreGauge.jsx: Semi-circular SVG arc gauge + descriptive cohort badges.
@@ -704,17 +705,24 @@ The React frontend (frontend/src/) uses Vite and React Router DOM:
     & Validation Note.
   * StatCard.jsx, LoadingState.jsx, ErrorState.jsx, ErrorBoundary.jsx.
 - Pages:
-  * Home.jsx: Landing overview + live production model KPIs from /metadata.
+  * Home.jsx: Landing overview emphasizing Multiple Linear Regression (`Primary
+    Linear Regression Specifications`) with an `Experimental` tag on Risk
+    Screening.
   * Predict.jsx: Interactive 8-feature predictor dashboard with Prediction Pipeline
     Selection switcher (`Standard 8-Feature Model` vs `Additional 4-Feature Model`),
     Reset, Generate Random, 250ms debounce, ScoreGauge, FactorChart, and
     WhatIfInsights.
-  * RiskAssessment.jsx: 10-feature UCI risk screening form with Generate Random
-    Profile, risk probability meter vs 45% threshold, disclaimer, and actions.
-  * Insights.jsx: Full analytics page showing Model 1 EDA/distributions/
-    correlations/5-vs-8 comparison/high-score bounds AND Model 2 UCI metrics/
-    confusion matrices/odds ratios.
-  * About.jsx: Methodology, technology stack, and dataset attributions.
+  * RiskAssessment.jsx: Experimental companion (`EXPERIMENTAL FEATURE` badge)
+    10-feature UCI risk screening form with Generate Random Profile, risk
+    probability meter vs 45% threshold, disclaimer, and actions.
+  * Insights.jsx: Linear Regression-first analytics view featuring a prominent
+    8-Feature Multiple Linear Regression Showcase (KPI StatCards + live fitted
+    equation), `5F vs 8F vs Additional 4F` table, distributions, correlations,
+    all 4 bivariate line charts (`Hours_Studied`, `Attendance`, `Previous_Scores`,
+    `Tutoring_Sessions`), standardized coefficients, AND the `EXPERIMENTAL
+    FEATURE`-badged UCI Risk metrics/confusion matrices/odds ratios section.
+  * About.jsx: Linear Regression focus, `EXPERIMENTAL FEATURE` badge on Model 2,
+    methodology, technology stack, and dataset attributions.
 
 --------------------------------------------------------------------------------
 31. API FUNCTIONALITY

@@ -34,8 +34,8 @@ export default function App() {
           color: 'var(--color-muted-text)'
         }}>
           <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <span>ScorePredict — Dual-Module Academic Engineering System</span>
-            <span>Model 1: Linear Regression (Score Prediction) | Model 2: Logistic Regression (Academic Risk Screening)</span>
+            <span>ScorePredict — Multiple Linear Regression Score Prediction System</span>
+            <span>Core Model: Linear Regression (Score Prediction) | Experimental Feature: Academic Risk Screening</span>
           </div>
         </footer>
       </div>

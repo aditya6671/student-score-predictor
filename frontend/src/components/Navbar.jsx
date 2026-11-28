@@ -85,12 +85,13 @@ export default function Navbar() {
             <span style={{
               fontSize: '10px',
               fontWeight: 700,
-              padding: '2px 6px',
+              padding: '2px 7px',
               borderRadius: '999px',
-              backgroundColor: 'var(--color-primary-tint)',
-              color: 'var(--color-primary)'
+              backgroundColor: 'var(--color-status-ontrack-bg)',
+              color: 'var(--color-status-ontrack-text)',
+              letterSpacing: '0.02em'
             }}>
-              UCI
+              Experimental
             </span>
           </NavLink>
           <NavLink
@@ -164,7 +165,7 @@ export default function Navbar() {
             onClick={() => setMobileMenuOpen(false)}
             style={{ fontSize: '15px', fontWeight: 500, color: 'var(--color-primary)' }}
           >
-            Academic Risk Assessment (UCI)
+            Academic Risk Assessment (Experimental)
           </Link>
           <Link
             to="/insights"

@@ -284,11 +284,13 @@ Important Points to Include:
     sliders initialized to training medians (`0.1` step on 4F Attendance &
     Hours_Studied), Reset & Generate Random across both pipelines (never leaks
     `Exam_Score`), ScoreGauge, FactorChart, and 8 What-If cards.
-  * Risk Assessment (`/risk-assessment`): 10 UCI controls, Random UCI sampler,
-    Risk Meter vs 45% threshold, non-judgmental headlines, disclaimer, and
-    actionable recommendations.
-  * Insights (`/insights`) & About (`/about`): Recharts EDA plots, 5-vs-8 table,
-    Confusion Matrices, Odds Ratios, wrapped in ErrorBoundary.
+  * Risk Assessment (`/risk-assessment`, tagged `EXPERIMENTAL FEATURE`): 10 UCI
+    controls, Random UCI sampler, Risk Meter vs 45% threshold, non-judgmental
+    headlines, disclaimer, and actionable recommendations.
+  * Insights (`/insights`) & About (`/about`): Prominent 8-Feature Multiple
+    Linear Regression showcase (KPIs + OLS equation), `5F vs 8F vs 4F` table,
+    4 Recharts bivariate plots, `EXPERIMENTAL FEATURE`-badged UCI Confusion
+    Matrices & Odds Ratios, wrapped in ErrorBoundary.
 - One-Click Launcher (`run.bat`) & Pytest Suite (`backend/tests/test_experimental.py`).
 
 Actual Project Details & Technical Information:

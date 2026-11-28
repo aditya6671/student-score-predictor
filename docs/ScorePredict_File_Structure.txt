@@ -422,8 +422,9 @@ FRONTEND COMPONENTS (frontend/src/components/)
 
 31. frontend/src/components/Navbar.jsx
     - What it does: Sticky top navigation bar with brand logo, links to Home,
-      Predict Score, Risk Assessment (with "UCI" badge), Insights, About, a
-      "Try Predictor" CTA, and a responsive mobile hamburger drawer.
+      Predict Score, Risk Assessment (with "Experimental" amber badge),
+      Insights, About, a "Try Predictor" CTA, and a responsive mobile hamburger
+      drawer (`Academic Risk Assessment (Experimental)`).
     - Used by: `App.jsx`.
 
 32. frontend/src/components/SliderInput.jsx
@@ -476,40 +477,44 @@ FRONTEND PAGES (frontend/src/pages/)
 --------------------------------------------------------------------------------
 
 38. frontend/src/pages/Home.jsx (`/`)
-    - What it does: Landing page with hero introduction, quick navigation buttons
-      to Predict Score / Academic Risk Screening / Analytics, live Model 1 KPI
-      StatCards fetched from `/metadata`, and 3 capability overview cards.
+    - What it does: Landing page leading with Multiple Linear Regression
+      score prediction, Primary Linear Regression KPI StatCards fetched from
+      `/metadata`, CTA link to `/insights` ("Linear Regression Insights"), an
+      `Experimental`-badged link to `/risk-assessment`, and capability cards.
 
 39. frontend/src/pages/Predict.jsx (`/predict`)
     - What it does: Interactive prediction dashboard with `Prediction Pipeline
       Selection` switcher (`Standard 8-Feature Model` vs `Additional 4-Feature
       Model` with `4-FEATURE` badge). Default mode presents 5 sliders, 3
       segmented controls, Reset and Generate Random buttons, 250ms debounced
-      predictions, cross-module link to `/risk-assessment`, ScoreGauge,
-      FactorChart, and WhatIfInsights; additional mode mounts
+      predictions, cross-module link to Experimental Academic Risk Assessment,
+      ScoreGauge, FactorChart, and WhatIfInsights; additional mode mounts
       `ExperimentalPredictorPanel`.
 
 40. frontend/src/pages/RiskAssessment.jsx (`/risk-assessment`)
-    - What it does: Primary Module 2 early-warning dashboard with 2 sliders (`age`,
-      `absences`), 2 ordinal segmented controls (`studytime`, `failures`), 6
-      binary toggles, Reset and Generate Random Profile buttons, explicit
-      "Evaluate Academic Risk" button, risk probability progress bar showing the
-      45% threshold, educational disclaimer, tailored Recommended Support Actions,
-      and UCI population context note.
+    - What it does: Experimental companion UCI screening dashboard tagged
+      `EXPERIMENTAL FEATURE` alongside the primary Linear Regression project,
+      with 2 sliders (`age`, `absences`), 2 ordinal segmented controls
+      (`studytime`, `failures`), 6 binary toggles, Reset and Generate Random
+      Profile buttons, explicit "Evaluate Academic Risk" button, risk
+      probability progress bar showing the 45% threshold, disclaimer, tailored
+      Recommended Support Actions, and UCI population context note.
 
 41. frontend/src/pages/Insights.jsx (`/insights`)
-    - What it does: Comprehensive analytics view combining both modules: Model 1
-      provenance cards, Empirical Score Distribution Recharts bar chart, 5-vs-8
-      Model Comparison table, High-Score Boundary analysis, Correlation bar chart
-      + Study Hours/Attendance bivariate Recharts line charts, Model 1 regression
-      coefficients table, AND Model 2 UCI metrics table, side-by-side Confusion
-      Matrices (Logistic Regression vs Dummy Baseline), Risk Odds Ratios table,
-      and combined System Architecture & Limitations card.
+    - What it does: Linear Regression-first analytics view featuring a prominent
+      top **8-Feature Multiple Linear Regression Showcase** (`R²`, `MAE`, `RMSE`,
+      `5-Fold CV R²`, fitted OLS equation), Linear Regression dataset
+      provenance, `5F vs 8F Primary vs Additional 4F` comparison table, Score
+      Distribution, High-Score Boundary analysis, Correlation bar chart + all 4
+      bivariate Recharts line charts (`Hours_Studied`, `Attendance`,
+      `Previous_Scores`, `Tutoring_Sessions`), standardized coefficients table,
+      plus the UCI Risk Analysis section badged `EXPERIMENTAL FEATURE` with
+      Confusion Matrices and Odds Ratios.
 
 42. frontend/src/pages/About.jsx (`/about`)
-    - What it does: Documentation view summarizing Objectives, 7-step Engineering
-      Methodology, Tech Stack, and external dataset attribution links (Kaggle &
-      UCI).
+    - What it does: Documentation view highlighting Multiple Linear Regression
+      as the primary model alongside Model 2 tagged `EXPERIMENTAL FEATURE`,
+      plus 7-step Methodology, Tech Stack, and Kaggle & UCI links.
 
 --------------------------------------------------------------------------------
 DOCUMENTATION DIRECTORY (docs/)

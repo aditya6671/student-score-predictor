@@ -36,13 +36,13 @@ export default function Home() {
         maxWidth: '820px',
         margin: '0 auto'
       }}>
-        <div style={{ display: 'inline-flex', gap: '8px', marginBottom: '20px' }}>
+        <div style={{ display: 'inline-flex', gap: '8px', marginBottom: '20px', flexWrap: 'wrap', justifyContent: 'center' }}>
           <span className="badge badge-neutral">
             <Sparkles size={13} color="var(--color-primary)" />
-            Machine Learning Engineering
+            Multiple Linear Regression
           </span>
           <span className="badge badge-neutral">
-            Dual Predictive Modules
+            Core Academic Score Prediction
           </span>
         </div>
 
@@ -58,7 +58,7 @@ export default function Home() {
           maxWidth: '680px',
           margin: '0 auto 32px'
         }}>
-          Predict examination scores with an 8-feature Multiple Linear Regression pipeline and assess student support requirements through an independent UCI-derived Academic Risk classifier.
+          Predict examination scores using an explainable 8-feature Multiple Linear Regression pipeline, complemented by an experimental UCI Academic Risk screening module.
         </p>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap' }}>
@@ -66,12 +66,15 @@ export default function Home() {
             <span>Predict Exam Score</span>
             <ArrowRight size={16} />
           </Link>
-          <Link to="/risk-assessment" className="btn btn-secondary btn-pill" style={{ padding: '12px 26px', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <Link to="/risk-assessment" className="btn btn-secondary btn-pill" style={{ padding: '12px 22px', fontSize: '15px', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
             <ShieldAlert size={16} color="var(--color-primary)" />
             <span>Academic Risk Screening</span>
+            <span className="badge badge-ontrack" style={{ fontSize: '10px', fontWeight: 700, padding: '2px 7px' }}>
+              Experimental
+            </span>
           </Link>
           <Link to="/insights" className="btn btn-secondary btn-pill" style={{ padding: '12px 26px', fontSize: '15px' }}>
-            <span>View Analytics</span>
+            <span>Linear Regression Insights</span>
             <BarChart2 size={16} />
           </Link>
         </div>
@@ -86,13 +89,13 @@ export default function Home() {
             marginBottom: '16px'
           }}>
             <div>
-              <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Production Model Specifications</h2>
+              <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Primary Linear Regression Specifications</h2>
               <p style={{ fontSize: '13px', color: 'var(--color-muted-text)' }}>
-                8-feature Linear Regression evaluated on 80:20 held-out test split
+                Core 8-feature Multiple Linear Regression evaluated on an 80:20 held-out test split
               </p>
             </div>
             <span className="badge badge-strong">
-              Model Active
+              Primary Model Active
             </span>
           </div>
 
@@ -161,9 +164,14 @@ export default function Home() {
             }}>
               <ShieldAlert size={20} />
             </div>
-            <h3 style={{ marginBottom: '8px', fontSize: '16px' }}>Early-Warning Risk Screening</h3>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+              <h3 style={{ fontSize: '16px' }}>Early-Warning Risk Screening</h3>
+              <span className="badge badge-ontrack" style={{ fontSize: '10px', fontWeight: 700 }}>
+                Experimental Feature
+              </span>
+            </div>
             <p style={{ fontSize: '13px', color: 'var(--color-muted-text)', lineHeight: '20px' }}>
-              Identifies students who may require targeted support before examination cycles using an independent UCI Mathematics dataset model.
+              Experimental companion module built on the independent UCI Mathematics dataset to flag students who may benefit from early academic support.
             </p>
           </div>
 

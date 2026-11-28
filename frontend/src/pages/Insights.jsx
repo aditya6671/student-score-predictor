@@ -20,22 +20,30 @@ import {
   Compass,
   ShieldAlert
 } from 'lucide-react';
-import { fetchInsights } from '../api/client';
+import { fetchInsights, fetchMetadata, fetchExperimentalMetadata } from '../api/client';
 import StatCard from '../components/StatCard';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 
 export default function Insights() {
   const [data, setData] = useState(null);
+  const [primaryMeta, setPrimaryMeta] = useState(null);
+  const [expMeta, setExpMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const loadData = () => {
     setLoading(true);
     setError(null);
-    fetchInsights()
-      .then((res) => {
-        setData(res);
+    Promise.all([
+      fetchInsights(),
+      fetchMetadata().catch(() => null),
+      fetchExperimentalMetadata().catch(() => null)
+    ])
+      .then(([insightsRes, metaRes, expRes]) => {
+        setData(insightsRes);
+        setPrimaryMeta(metaRes);
+        setExpMeta(expRes);
         setLoading(false);
       })
       .catch((err) => {
@@ -99,6 +107,68 @@ export default function Insights() {
   const baseRmse = baselineModel.rmse ?? 2.1255;
   const prodRmse = prodModel.rmse ?? model_performance.rmse ?? 1.8127;
   const rmseDelta = (prodRmse - baseRmse).toFixed(4);
+  const prodMse = prodModel.mse ?? model_performance.mse ?? 3.2857;
+  const prodCvR2 = prodModel.cv_r2_mean ?? model_performance.cv_r2_mean ?? 0.6563;
+  const prodCvStd = prodModel.cv_r2_std ?? model_performance.cv_r2_std ?? 0.0646;
+  const baseCvR2 = baselineModel.cv_r2_mean ?? 0.5673;
+
+  const expKagMetrics = expMeta?.evaluation_metrics?.kaggle_holdout;
+  const expCvR2 = expMeta?.evaluation_metrics?.cv_r2_mean;
+  const regIntercept = primaryMeta?.intercept ?? 64.6322;
+  const regCoefs = primaryMeta?.coefficients || {};
+  const scalerMeans = primaryMeta?.scaler_params?.mean || [20.0091, 79.9951, 75.0343, 7.0221, 1.4911];
+  const scalerScales = primaryMeta?.scaler_params?.scale || [5.9672, 11.5332, 14.3632, 1.4698, 1.2326];
+
+  const numericalEquationTerms = [
+    { key: 'Hours_Studied', label: 'Hours Studied', coef: regCoefs.Hours_Studied ?? 1.7417, mean: scalerMeans[0], scale: scalerScales[0], unit: 'hrs/wk' },
+    { key: 'Attendance', label: 'Attendance', coef: regCoefs.Attendance ?? 2.2908, mean: scalerMeans[1], scale: scalerScales[1], unit: '%' },
+    { key: 'Previous_Scores', label: 'Previous Scores', coef: regCoefs.Previous_Scores ?? 0.6889, mean: scalerMeans[2], scale: scalerScales[2], unit: 'pts' },
+    { key: 'Sleep_Hours', label: 'Sleep Hours', coef: regCoefs.Sleep_Hours ?? -0.0131, mean: scalerMeans[3], scale: scalerScales[3], unit: 'hrs/night' },
+    { key: 'Tutoring_Sessions', label: 'Tutoring Sessions', coef: regCoefs.Tutoring_Sessions ?? 0.6002, mean: scalerMeans[4], scale: scalerScales[4], unit: 'sessions/mo' }
+  ].map((term) => ({
+    ...term,
+    rawSlope: term.coef / term.scale
+  }));
+
+  const categoricalEquationTerms = [
+    { key: 'Extracurricular_Activities_Yes', label: 'Extracurricular = Yes', coef: regCoefs.Extracurricular_Activities_Yes ?? 0.5816 },
+    { key: 'Access_to_Resources_Medium', label: 'Resources = Medium', coef: regCoefs.Access_to_Resources_Medium ?? 1.1323 },
+    { key: 'Access_to_Resources_High', label: 'Resources = High', coef: regCoefs.Access_to_Resources_High ?? 2.1027 },
+    { key: 'Parental_Involvement_Medium', label: 'Parental Inv. = Medium', coef: regCoefs.Parental_Involvement_Medium ?? 0.9679 },
+    { key: 'Parental_Involvement_High', label: 'Parental Inv. = High', coef: regCoefs.Parental_Involvement_High ?? 2.0410 }
+  ];
+
+  const rawIntercept = numericalEquationTerms.reduce(
+    (acc, t) => acc - (t.coef * t.mean) / t.scale,
+    regIntercept
+  );
+
+  const renderMathTerm = (coef, symbolNode, key) => {
+    const isNeg = coef < 0;
+    return (
+      <span
+        key={key}
+        style={{
+          display: 'inline-flex',
+          alignItems: 'baseline',
+          gap: '4px',
+          padding: '3px 8px',
+          backgroundColor: 'var(--color-surface)',
+          border: '1px solid var(--color-border)',
+          borderRadius: '6px',
+          whiteSpace: 'nowrap'
+        }}
+      >
+        <span style={{ fontWeight: 700, color: isNeg ? 'var(--color-status-atrisk-text)' : 'var(--color-primary)' }}>
+          {isNeg ? '−' : '+'} {Math.abs(coef).toFixed(4)}
+        </span>
+        <span style={{ color: 'var(--color-muted-text)' }}>&times;</span>
+        <span style={{ color: 'var(--color-main-text)', fontWeight: 500 }}>
+          {symbolNode}
+        </span>
+      </span>
+    );
+  };
 
   const riskEval = academic_risk_analysis?.evaluation?.logistic_regression;
   const dummyEval = academic_risk_analysis?.evaluation?.dummy_baseline;
@@ -108,18 +178,237 @@ export default function Insights() {
   return (
     <div>
       <div style={{ marginBottom: '28px' }}>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '10px' }}>
+          <span
+            className="badge badge-neutral"
+            style={{
+              backgroundColor: 'var(--color-primary-tint)',
+              color: 'var(--color-primary)',
+              fontWeight: 700,
+              fontSize: '11px',
+              letterSpacing: '0.03em'
+            }}
+          >
+            CORE MODEL: MULTIPLE LINEAR REGRESSION
+          </span>
+          <span className="badge badge-strong" style={{ fontSize: '11px', fontWeight: 700 }}>
+            Primary Test R² = {prodR2.toFixed(4)} | MAE = {prodMae.toFixed(4)} pts
+          </span>
+          <span className="badge badge-ontrack" style={{ fontSize: '11px', fontWeight: 600 }}>
+            Secondary Tag: Risk Screening (Experimental Feature)
+          </span>
+        </div>
         <h1 style={{ fontSize: '32px', lineHeight: '38px', marginBottom: '8px' }}>
-          Dataset & Model Analytics
+          Multiple Linear Regression &amp; Model Insights
         </h1>
-        <p style={{ fontSize: '15px', color: 'var(--color-muted-text)', maxWidth: '780px' }}>
-          Statistical evaluation of both independent machine learning modules: the continuous eight-feature Multiple Linear Regression pipeline and the UCI-derived Logistic Regression academic risk screening classifier.
+        <p style={{ fontSize: '15px', color: 'var(--color-muted-text)', maxWidth: '820px' }}>
+          Deep-dive statistical analytics centered on our primary eight-feature <strong>Multiple Linear Regression</strong> score predictor ({(dataset_overview.cleaned_records || 6606).toLocaleString()} cleaned Kaggle profiles), followed by baseline regression comparisons and the experimental UCI Academic Risk screening module.
         </p>
       </div>
 
       <section style={{ marginBottom: '36px' }}>
+        <div
+          className="card"
+          style={{
+            borderTop: '4px solid var(--color-primary)',
+            padding: '24px'
+          }}
+        >
+          <div style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            flexWrap: 'wrap',
+            gap: '12px',
+            marginBottom: '20px'
+          }}>
+            <div>
+              <span style={{
+                fontSize: '11px',
+                fontWeight: 700,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+                color: 'var(--color-primary)'
+              }}>
+                Primary Project Architecture • Ordinary Least Squares
+              </span>
+              <h2 style={{ fontSize: '20px', fontWeight: 700, marginTop: '4px' }}>
+                8-Feature Multiple Linear Regression Performance
+              </h2>
+              <p style={{ fontSize: '13px', color: 'var(--color-muted-text)', marginTop: '2px' }}>
+                Trained on {(dataset_overview.training_samples || 5284).toLocaleString()} profiles and evaluated on {(dataset_overview.testing_samples || 1322).toLocaleString()} unseen holdout records using <code>StandardScaler</code> + <code>OneHotEncoder</code> inside a Scikit-learn Pipeline.
+              </p>
+            </div>
+            <span className="badge badge-strong" style={{ fontWeight: 700 }}>
+              Primary Production Model
+            </span>
+          </div>
+
+          <div className="grid-4" style={{ marginBottom: '20px' }}>
+            <StatCard
+              label="Test R² Score"
+              value={prodR2.toFixed(4)}
+              subtext={`${(prodR2 * 100).toFixed(2)}% variance explained (+${r2Delta}% vs 5F)`}
+            />
+            <StatCard
+              label="Mean Absolute Error"
+              value={`${prodMae.toFixed(4)} pts`}
+              subtext={`MSE = ${prodMse.toFixed(4)} (-31.3% vs 5F)`}
+            />
+            <StatCard
+              label="Root Mean Squared Error"
+              value={`${prodRmse.toFixed(4)} pts`}
+              subtext={`${rmseDelta} pts reduction vs baseline`}
+            />
+            <StatCard
+              label="5-Fold CV R² Mean"
+              value={prodCvR2.toFixed(4)}
+              subtext={`Std = +/- ${prodCvStd.toFixed(4)} across 5 folds`}
+            />
+          </div>
+
+          <div style={{
+            backgroundColor: 'var(--color-page-bg)',
+            border: '1px solid var(--color-border)',
+            borderLeft: '3px solid var(--color-primary)',
+            borderRadius: 'var(--radius-control)',
+            padding: '18px 20px'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <div>
+                <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--color-main-text)' }}>
+                  Complete Multiple Linear Regression Equation
+                </div>
+                <div style={{ fontSize: '12px', color: 'var(--color-muted-text)' }}>
+                  General Formula: <span style={{ fontFamily: 'Georgia, Cambria, serif', fontStyle: 'italic' }}>&#375; = &beta;<sub>0</sub> + &Sigma;<sub>j=1..5</sub> &beta;<sub>j</sub> &middot; z<sub>j</sub> + &Sigma;<sub>k=1..5</sub> &gamma;<sub>k</sub> &middot; I<sub>k</sub></span>, where <span style={{ fontFamily: 'Georgia, Cambria, serif', fontStyle: 'italic' }}>z<sub>j</sub> = (x<sub>j</sub> &minus; &mu;<sub>j</sub>) / &sigma;<sub>j</sub></span>
+                </div>
+              </div>
+              <span className="badge badge-neutral" style={{ fontSize: '11px', fontWeight: 600 }}>
+                10 Fitted Parameters + Intercept
+              </span>
+            </div>
+
+            <div style={{
+              backgroundColor: 'var(--color-surface)',
+              border: '1px solid var(--color-border)',
+              borderRadius: '8px',
+              padding: '16px',
+              marginBottom: '14px'
+            }}>
+              <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-text)', marginBottom: '10px' }}>
+                1. Full Fitted Standardized Equation (Z-Score Space)
+              </div>
+
+              <div className="tabular-nums" style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'Georgia, Cambria, serif', fontStyle: 'italic', fontSize: '16px', fontWeight: 700, color: 'var(--color-main-text)' }}>
+                    &#375; (Exam Score) =
+                  </span>
+                  <span style={{
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    backgroundColor: 'var(--color-primary-tint)',
+                    color: 'var(--color-primary)',
+                    fontWeight: 700,
+                    fontSize: '14px'
+                  }}>
+                    {regIntercept.toFixed(4)}
+                  </span>
+                  <span style={{ fontSize: '12px', color: 'var(--color-muted-text)' }}>
+                    (Baseline Intercept &beta;<sub>0</sub> when inputs equal training means &amp; reference categories No / Low)
+                  </span>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-muted-text)', marginBottom: '6px' }}>
+                    Standardized Numerical Terms:
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {numericalEquationTerms.map((t) =>
+                      renderMathTerm(
+                        t.coef,
+                        <span>
+                          <em style={{ fontFamily: 'Georgia, Cambria, serif' }}>z</em>({t.label})
+                        </span>,
+                        `std-${t.key}`
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--color-muted-text)', marginBottom: '6px' }}>
+                    One-Hot Categorical Indicator Terms (drop=&apos;first&apos;):
+                  </div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                    {categoricalEquationTerms.map((t) =>
+                      renderMathTerm(
+                        t.coef,
+                        <span>
+                          <em style={{ fontFamily: 'Georgia, Cambria, serif' }}>I</em>({t.label})
+                        </span>,
+                        `cat-${t.key}`
+                      )
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid-2" style={{ gap: '12px' }}>
+              <div style={{
+                backgroundColor: 'var(--color-surface)',
+                border: '1px solid var(--color-border)',
+                borderRadius: '8px',
+                padding: '14px'
+              }}>
+                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-text)', marginBottom: '8px' }}>
+                  2. Training Standardization Terms (z = (x &minus; &mu;) / &sigma;)
+                </div>
+                <div className="tabular-nums" style={{ display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '12px' }}>
+                  {numericalEquationTerms.map((t) => (
+                    <div key={`zdef-${t.key}`} style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', borderBottom: '1px dashed var(--color-border)', paddingBottom: '4px' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--color-main-text)' }}>
+                        <em style={{ fontFamily: 'Georgia, Cambria, serif' }}>z</em>({t.label})
+                      </span>
+                      <span style={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace', color: 'var(--color-muted-text)' }}>
+                        (x &minus; {t.mean.toFixed(2)}) / {t.scale.toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{
+                backgroundColor: 'var(--color-surface)',
+                border: '1px solid var(--color-border)',
+                borderRadius: '8px',
+                padding: '14px'
+              }}>
+                <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-muted-text)', marginBottom: '8px' }}>
+                  3. Expanded Unstandardized Equation (Direct Raw Units)
+                </div>
+                <div className="tabular-nums" style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', fontSize: '12px', alignItems: 'center' }}>
+                  <span style={{ fontWeight: 700, color: 'var(--color-main-text)' }}>
+                    &#375; = {rawIntercept.toFixed(4)}
+                  </span>
+                  {numericalEquationTerms.map((t) =>
+                    renderMathTerm(t.rawSlope, <span>{t.label}</span>, `raw-${t.key}`)
+                  )}
+                  <span style={{ fontSize: '11px', color: 'var(--color-muted-text)', marginTop: '4px' }}>
+                    + Categorical shifts ({categoricalEquationTerms.map((t) => `${t.label} +${t.coef.toFixed(4)}`).join('; ')}). Every predicted score decomposes cleanly on <code>/predict</code> via Baseline ({regIntercept.toFixed(2)}) + 8 Feature Contributions.
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section style={{ marginBottom: '36px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
           <Database size={20} color="var(--color-primary)" />
-          <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Dataset Provenance & Preprocessing (Model 1)</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Dataset Provenance &amp; Preprocessing (Linear Regression Dataset)</h2>
         </div>
         <div className="grid-4">
           <StatCard
@@ -130,17 +419,17 @@ export default function Insights() {
           <StatCard
             label="Usable Cleaned Records"
             value={(dataset_overview.cleaned_records || 6606).toLocaleString()}
-            subtext={`${(((dataset_overview.cleaned_records || 6606) / (dataset_overview.total_records || 6607)) * 100).toFixed(1)}% retained`}
+            subtext={`${(((dataset_overview.cleaned_records || 6606) / (dataset_overview.total_records || 6607)) * 100).toFixed(1)}% retained (1 >100 outlier removed)`}
+          />
+          <StatCard
+            label="Train / Test Split"
+            value={`${(dataset_overview.training_samples || 5284).toLocaleString()} / ${(dataset_overview.testing_samples || 1322).toLocaleString()}`}
+            subtext="80:20 leakage-free split (seed=42)"
           />
           <StatCard
             label="Model Feature Count"
             value={dataset_overview.selected_features_count || 8}
-            subtext="Upgraded to 8 features"
-          />
-          <StatCard
-            label="Target Variable"
-            value={dataset_overview.target_variable || 'Exam_Score'}
-            subtext="Scale: 0 to 100"
+            subtext={`Target: ${dataset_overview.target_variable || 'Exam_Score'} (0–100)`}
           />
         </div>
       </section>
@@ -176,9 +465,9 @@ export default function Insights() {
       </section>
 
       <section style={{ marginBottom: '36px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px', flexWrap: 'wrap' }}>
           <GitCompare size={20} color="var(--color-primary)" />
-          <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Model Comparison: 5-Feature Baseline vs 8-Feature Production</h2>
+          <h2 style={{ fontSize: '18px', fontWeight: 700 }}>Linear Regression Model Comparison (5F vs 8F Production{expKagMetrics ? ' vs Additional 4F' : ''})</h2>
         </div>
         <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
@@ -186,8 +475,11 @@ export default function Insights() {
               <tr style={{ backgroundColor: 'var(--color-page-bg)', borderBottom: '1px solid var(--color-border)' }}>
                 <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-main-text)' }}>Evaluation Metric</th>
                 <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-muted-text)' }}>5-Feature Baseline</th>
-                <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-primary)' }}>8-Feature Production</th>
-                <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-status-ontrack-text)' }}>Relative Delta</th>
+                <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-primary)' }}>8-Feature Primary OLS</th>
+                {expKagMetrics && (
+                  <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-muted-text)' }}>Additional 4-Feature (Multi-Dataset)</th>
+                )}
+                <th style={{ padding: '12px 18px', fontWeight: 600, color: 'var(--color-status-ontrack-text)' }}>8F vs 5F Delta</th>
               </tr>
             </thead>
             <tbody>
@@ -197,6 +489,11 @@ export default function Insights() {
                 <td className="tabular-nums" style={{ padding: '12px 18px', fontWeight: 700, color: 'var(--color-primary)' }}>
                   {prodR2.toFixed(4)}
                 </td>
+                {expKagMetrics && (
+                  <td className="tabular-nums" style={{ padding: '12px 18px' }}>
+                    {expKagMetrics.r2_score.toFixed(4)}
+                  </td>
+                )}
                 <td className="tabular-nums" style={{ padding: '12px 18px', color: 'var(--color-status-ontrack-text)', fontWeight: 600 }}>
                   +{r2Delta}%
                 </td>
@@ -207,6 +504,11 @@ export default function Insights() {
                 <td className="tabular-nums" style={{ padding: '12px 18px', fontWeight: 700, color: 'var(--color-primary)' }}>
                   {prodMae.toFixed(4)} pts
                 </td>
+                {expKagMetrics && (
+                  <td className="tabular-nums" style={{ padding: '12px 18px' }}>
+                    {expKagMetrics.mae.toFixed(4)} pts
+                  </td>
+                )}
                 <td className="tabular-nums" style={{ padding: '12px 18px', color: 'var(--color-status-ontrack-text)', fontWeight: 600 }}>
                   {maeDelta} pts
                 </td>
@@ -217,8 +519,28 @@ export default function Insights() {
                 <td className="tabular-nums" style={{ padding: '12px 18px', fontWeight: 700, color: 'var(--color-primary)' }}>
                   {prodRmse.toFixed(4)} pts
                 </td>
+                {expKagMetrics && (
+                  <td className="tabular-nums" style={{ padding: '12px 18px' }}>
+                    {expKagMetrics.rmse.toFixed(4)} pts
+                  </td>
+                )}
                 <td className="tabular-nums" style={{ padding: '12px 18px', color: 'var(--color-status-ontrack-text)', fontWeight: 600 }}>
                   {rmseDelta} pts
+                </td>
+              </tr>
+              <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+                <td style={{ padding: '12px 18px', fontWeight: 500 }}>5-Fold Cross-Validation R²</td>
+                <td className="tabular-nums" style={{ padding: '12px 18px' }}>{baseCvR2.toFixed(4)}</td>
+                <td className="tabular-nums" style={{ padding: '12px 18px', fontWeight: 700, color: 'var(--color-primary)' }}>
+                  {prodCvR2.toFixed(4)}
+                </td>
+                {expKagMetrics && (
+                  <td className="tabular-nums" style={{ padding: '12px 18px' }}>
+                    {(expCvR2 ?? 0.3777).toFixed(4)}
+                  </td>
+                )}
+                <td className="tabular-nums" style={{ padding: '12px 18px', color: 'var(--color-status-ontrack-text)', fontWeight: 600 }}>
+                  +{((prodCvR2 - baseCvR2) * 100).toFixed(2)}%
                 </td>
               </tr>
               <tr>
@@ -229,6 +551,11 @@ export default function Insights() {
                 <td style={{ padding: '12px 18px', color: 'var(--color-primary)', fontWeight: 600, fontSize: '12px' }}>
                   + Tutoring Sessions, Resource Access, Parental Involvement
                 </td>
+                {expKagMetrics && (
+                  <td style={{ padding: '12px 18px', color: 'var(--color-muted-text)', fontSize: '12px' }}>
+                    4 harmonized features (5,284 Kaggle + 320 SQ synthetic)
+                  </td>
+                )}
                 <td style={{ padding: '12px 18px', color: 'var(--color-status-ontrack-text)', fontWeight: 600 }}>
                   +3 Features
                 </td>
@@ -366,6 +693,60 @@ export default function Insights() {
               </ResponsiveContainer>
             </div>
           </div>
+
+          <div className="card">
+            <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>
+              Previous Score vs Average Exam Score
+            </h3>
+            <p style={{ fontSize: '12px', color: 'var(--color-muted-text)', marginBottom: '16px' }}>
+              Empirical linear progression across prior exam scores
+            </p>
+            <div style={{ width: '100%', height: '220px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={bivariate_relationships.previous_vs_score || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6E3F0" vertical={false} />
+                  <XAxis dataKey="x" stroke="#5E5A75" fontSize={11} tickLine={false} />
+                  <YAxis stroke="#5E5A75" fontSize={11} tickLine={false} domain={['dataMin - 2', 'dataMax + 2']} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E6E3F0',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Line type="monotone" dataKey="y" stroke="#5B3FD6" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="card">
+            <h3 style={{ fontSize: '15px', fontWeight: 700, marginBottom: '4px' }}>
+              Tutoring Sessions vs Average Exam Score
+            </h3>
+            <p style={{ fontSize: '12px', color: 'var(--color-muted-text)', marginBottom: '16px' }}>
+              Empirical mean score across monthly tutoring frequency
+            </p>
+            <div style={{ width: '100%', height: '220px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={bivariate_relationships.tutoring_vs_score || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6E3F0" vertical={false} />
+                  <XAxis dataKey="x" stroke="#5E5A75" fontSize={11} tickLine={false} />
+                  <YAxis stroke="#5E5A75" fontSize={11} tickLine={false} domain={['dataMin - 2', 'dataMax + 2']} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      border: '1px solid #E6E3F0',
+                      borderRadius: '8px',
+                      fontSize: '12px'
+                    }}
+                  />
+                  <Line type="monotone" dataKey="y" stroke="#8C77E6" strokeWidth={2} dot={true} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -406,13 +787,23 @@ export default function Insights() {
       </section>
 
       {academic_risk_analysis && (
-        <section style={{ marginBottom: '36px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-            <ShieldAlert size={20} color="var(--color-primary)" />
+        <section style={{
+          marginBottom: '36px',
+          paddingTop: '24px',
+          borderTop: '2px dashed var(--color-border)'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px', flexWrap: 'wrap' }}>
+            <ShieldAlert size={20} color="var(--color-status-ontrack-text)" />
             <h2 style={{ fontSize: '18px', fontWeight: 700 }}>
-              Academic Risk Analysis & Baseline Comparison (Model 2 — UCI Dataset)
+              Academic Risk Analysis &amp; Baseline Comparison (UCI Dataset)
             </h2>
+            <span className="badge badge-ontrack" style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.04em' }}>
+              EXPERIMENTAL FEATURE
+            </span>
           </div>
+          <p style={{ fontSize: '13px', color: 'var(--color-muted-text)', marginBottom: '16px' }}>
+            Experimental Feature — Secondary UCI Logistic Regression classifier kept independent from the primary Multiple Linear Regression score predictor above.
+          </p>
 
           <div className="grid-4" style={{ marginBottom: '20px' }}>
             <StatCard
@@ -649,10 +1040,10 @@ export default function Insights() {
         <div className="card" style={{ padding: '20px' }}>
           <ul style={{ paddingLeft: '20px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <li style={{ fontSize: '13px', lineHeight: '20px', color: 'var(--color-muted-text)' }}>
-              <strong style={{ color: 'var(--color-main-text)' }}>Dual Independent Modules:</strong> Model 1 (Linear Regression) and Model 2 (Logistic Regression) operate on separate datasets with distinct feature definitions, target scales, and student cohorts. They must remain independent.
+              <strong style={{ color: 'var(--color-main-text)' }}>Primary Core vs. Experimental Companion:</strong> Model 1 (Multiple Linear Regression on 6,606 records) is the core score-prediction architecture, while Model 2 (Logistic Regression on 395 UCI Mathematics records) operates independently as an <strong>Experimental Feature</strong> with distinct feature definitions and target scales.
             </li>
             <li style={{ fontSize: '13px', lineHeight: '20px', color: 'var(--color-muted-text)' }}>
-              <strong style={{ color: 'var(--color-main-text)' }}>Early Warning vs Grading:</strong> Model 2 deliberately excludes internal interim evaluations (G1 and G2) so it serves strictly as an early-screening indicator prior to examination cycles.
+              <strong style={{ color: 'var(--color-main-text)' }}>Early Warning vs Grading:</strong> The experimental risk screening module deliberately excludes internal interim evaluations (G1 and G2) so it serves strictly as an early-screening indicator prior to examination cycles.
             </li>
             {model_limitations.map((item, idx) => (
               <li key={idx} style={{ fontSize: '13px', lineHeight: '20px', color: 'var(--color-muted-text)' }}>
