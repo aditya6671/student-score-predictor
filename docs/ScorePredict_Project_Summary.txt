@@ -1,0 +1,957 @@
+================================================================================
+SCORE PREDICT — COMPLETE ACADEMIC PROJECT SUMMARY
+================================================================================
+
+Document Purpose: Comprehensive study guide covering every technical,
+mathematical, and architectural aspect of the ScorePredict project, written
+for B.Tech Computer Science and Engineering academic demonstration and viva.
+All facts, file names, formulas, dataset statistics, and metrics below are
+verified directly from the actual repository source code and saved artifacts.
+
+--------------------------------------------------------------------------------
+1. FULL PROJECT TITLE
+--------------------------------------------------------------------------------
+ScorePredict — Student Performance Score Predictor and Early Academic Risk
+Assessment System (Dual-Module Machine Learning Application using Multiple
+Linear Regression and Class-Weighted Logistic Regression).
+
+--------------------------------------------------------------------------------
+2. ABSTRACT
+--------------------------------------------------------------------------------
+Academic institutions generate substantial observational data on student study
+habits, attendance patterns, household support, and prior test scores, yet
+most evaluation remains backward-looking—problems are noticed only after
+final marks are published. ScorePredict addresses this gap through an
+explainable, full-stack dual-module machine learning web application built with
+Python, Scikit-learn, FastAPI, and React.
+
+Module 1 employs Multiple Linear Regression trained on 6,606 cleaned records
+from the Student Performance Factors dataset across eight input features
+(Hours_Studied, Attendance, Previous_Scores, Sleep_Hours, Tutoring_Sessions,
+Extracurricular_Activities, Access_to_Resources, and Parental_Involvement) to
+predict continuous examination scores (0–100 scale), achieving an R^2 score
+of 0.7515 and Mean Absolute Error (MAE) of 0.9097 marks on held-out test data
+(up from 0.6584 R^2 and 1.3242 MAE in an earlier five-feature baseline).
+
+Empirical investigation revealed that this primary dataset contains zero
+scores below 55 marks (mean = 67.23, std = 3.87), making it incapable of
+learning patterns of failing students. Rather than merging incompatible
+datasets or fabricating low-score examples, Module 2 introduces a completely
+independent Class-Weighted Logistic Regression classifier trained on 395
+records from the UCI Student Performance (Mathematics) dataset using ten
+pre-examination indicators (strictly excluding interim grades G1 and G2).
+Using a sensitivity-focused probability threshold of 0.45, Module 2 identifies
+at-risk students (final grade G3 < 10 out of 20) with 73.08% recall, 72.39%
+balanced accuracy, and 0.7565 ROC-AUC, substantially outperforming a majority-
+class DummyClassifier baseline (50.00% balanced accuracy, 0.00% recall).
+
+The FastAPI backend serves REST endpoints for live prediction, mathematical
+feature-contribution decomposition, what-if scenario analysis, random real-
+profile sampling, and analytics, consumed by a responsive React + Vite UI.
+
+--------------------------------------------------------------------------------
+3. INTRODUCTION
+--------------------------------------------------------------------------------
+Understanding how daily academic discipline, lifestyle habits, and support
+systems relate to examination performance is valuable for both students and
+academic mentors. ScorePredict is an end-to-end engineering demonstration
+showing how machine learning moves from raw CSV datasets to a validated,
+explainable, production-ready web dashboard.
+
+Unlike "black-box" prediction demos that only output a single number without
+reasoning, ScorePredict enforces glass-box transparency:
+1. For score prediction (Module 1), every single point of the predicted score
+   is mathematically traced back to the model baseline (intercept) plus each
+   input factor's exact standardized contribution.
+2. Users can run live "What-If" experiments—such as +1 study hour/week or
+   +5% attendance—where new predictions are computed through actual model
+   inference rather than hardcoded estimates.
+3. For academic risk screening (Module 2), predictions use non-judgmental
+   language ("Academic Support Recommended" vs "Lower Predicted Academic Risk"),
+   an explicit educational disclaimer, and actionable tailored support guidance.
+
+--------------------------------------------------------------------------------
+4. WHY WE SELECTED THIS PROJECT
+--------------------------------------------------------------------------------
+1. High Relevance to Academia: Every student, faculty member, and examiner
+   immediately understands academic marks, attendance, study habits, and
+   pass/fail thresholds.
+2. Demonstrates Both Core Supervised Learning Paradigms: Instead of stopping at
+   one trivial model, the project solves a real-world data limitation by
+   combining Continuous Regression (Linear Regression) and Binary
+   Classification (Logistic Regression) in one unified architecture.
+3. End-to-End Engineering Breadth: Covers data validation, leakage-free
+   preprocessing, baseline comparison, cross-validation, serialization,
+   REST API schema validation, asynchronous React UI state, and charts.
+4. Explainability Focus: Emphasizes linear interpretability, odds ratios,
+   what-if sensitivity testing, and honest reporting of statistical limits.
+
+--------------------------------------------------------------------------------
+5. REAL-WORLD PROBLEM
+--------------------------------------------------------------------------------
+In schools and colleges, student performance feedback is usually reactive:
+1. Weak attendance patterns, insufficient independent study, repeated prior
+   course failures, or lack of study resources often go unquantified until
+   after end-term exam results arrive.
+2. Students struggle to see how incremental changes in controllable habits
+   (like attendance or weekly study hours) might shift their expected outcome.
+3. Educators reviewing dozens or hundreds of students lack quick, transparent
+   screening tools that prioritize high recall for struggling learners without
+   mistaking an automated probability for a final human judgment.
+
+--------------------------------------------------------------------------------
+6. PROBLEM STATEMENT
+--------------------------------------------------------------------------------
+How can we design and implement a technically sound, explainable, and full-
+stack machine learning system that:
+(a) accurately estimates continuous student examination performance from
+    academic, support, and lifestyle factors while mathematically decomposing
+    each factor's contribution and what-if impact, AND
+(b) separately screens for academic failure risk prior to examinations using
+    a dataset containing genuine pass/fail outcomes, without contaminating or
+    merging incompatible datasets?
+
+--------------------------------------------------------------------------------
+7. EXISTING APPROACH
+--------------------------------------------------------------------------------
+Traditional academic monitoring and basic student ML mini-projects suffer from
+several shortcomings:
+1. Manual Review Only: Advisors manually inspect raw spreadsheets or only look
+   at mid-term marks (when much of the semester is already lost).
+2. Single-Model Fallacy: Many student ML projects train a single Linear
+   Regression model on a clean, high-scoring dataset and wrongly label low-end
+   predictions as "At Risk" even when the training set contains zero failing
+   students.
+3. Hardcoded or Black-Box UIs: Many academic demos rely on unvalidated inputs,
+   lack mathematical decomposition, do not prevent data leakage during scaling,
+   or hardcode insights on the frontend instead of computing them from data.
+
+--------------------------------------------------------------------------------
+8. PROPOSED SOLUTION
+--------------------------------------------------------------------------------
+ScorePredict provides an integrated dual-module web platform built on strict
+ML engineering practices:
+1. Independent Module 1 (Score Predictor): An 8-feature Multiple Linear
+   Regression Scikit-learn Pipeline wrapped in StandardScaler and
+   OneHotEncoder, upgraded systematically from a 5-feature baseline (+14.1%
+   relative R^2 gain) and validated against held-out test and K-Fold data.
+2. Independent Module 2 (Academic Risk Screening): A Class-Weighted Logistic
+   Regression Pipeline trained on the UCI Mathematics dataset using 10 pre-
+   examination features (excluding G1 and G2), evaluated with Balanced Accuracy,
+   Recall, F1, ROC-AUC, PR-AUC, and Brier score against a DummyClassifier.
+3. Transparent FastAPI + React Web Application: Real-time slider controls with
+   dataset-derived boundaries and medians, live score gauge, diverging bar
+   chart for exact factor contributions, real-inference What-If cards, real
+   random profile sampling, interactive analytics dashboard, and a single-click
+   Windows startup script (run.bat).
+
+--------------------------------------------------------------------------------
+9. PROJECT OBJECTIVES
+--------------------------------------------------------------------------------
+1. Collect, audit, and clean two domain-appropriate educational datasets while
+   keeping their populations and targets strictly separated.
+2. Build leakage-free Scikit-learn preprocessing pipelines (StandardScaler for
+   numerical inputs, OneHotEncoder for categorical inputs fit only on training
+   splits).
+3. Upgrade the score prediction model from 5 to 8 features and empirically verify
+   predictive gains over the baseline.
+4. Implement exact mathematical decomposition of predicted scores (Intercept +
+   sum of feature contributions = predicted score) and real-inference What-If
+   scenario computation.
+5. Build an early-warning risk classification module that excludes internal
+   period grades (G1, G2) and prioritizes recall for at-risk students via
+   class weighting and decision threshold calibration (t = 0.45).
+6. Expose both pipelines via documented FastAPI endpoints validated with
+   Pydantic schemas and integrate them into an intuitive multi-page React UI.
+
+--------------------------------------------------------------------------------
+10. EXPECTED OUTCOMES
+--------------------------------------------------------------------------------
+1. A working full-stack web dashboard accessible at http://localhost:5173 with
+   a live REST API at http://127.0.0.1:8000.
+2. Accurate, reproducible model artifacts (linear_model.pkl and
+   academic_risk_model.pkl) accompanied by JSON evaluation metadata.
+3. Complete explainability: users see both "what the score/risk is" and "why
+   the model produced it" alongside transparent model limitations.
+4. Reproducible comparison metrics proving both feature engineering gains
+   (5-feature vs 8-feature MLR) and classification skill (Logistic Regression
+   vs DummyClassifier baseline).
+
+--------------------------------------------------------------------------------
+11. INTENDED USERS
+--------------------------------------------------------------------------------
+1. Students: To explore how consistent attendance, weekly study time, tutoring,
+   and resources relate to expected performance and to reflect on study habits.
+2. Academic Mentors & Faculty Advisors: To run early-stage academic support
+   screening using non-grade behavioral indicators and identify recommended
+   support actions.
+3. Computer Science Educators & Examiners: To evaluate an academic example of
+   end-to-end applied machine learning engineering, pipeline serialization, and
+   honest statistical modeling.
+
+--------------------------------------------------------------------------------
+12. TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+Backend & Machine Learning:
+- Python 3.10+ (environment prerequisite in run.bat; tested runtime Python)
+- Scikit-learn (>= 1.4.0)
+- Pandas (>= 2.2.0)
+- NumPy (>= 1.26.0)
+- Joblib (>= 1.3.0)
+- FastAPI (>= 0.110.0)
+- Uvicorn (>= 0.28.0)
+- Pydantic (>= 2.6.0)
+
+Frontend & Visualization:
+- React (^18.3.1) and React DOM (^18.3.1)
+- React Router DOM (^6.28.0)
+- Vite (^6.0.1) & @vitejs/plugin-react (^4.3.4)
+- Recharts (^2.13.3)
+- Lucide React (^1.16.0)
+- Custom CSS3 with CSS Custom Properties (theme.css & global.css)
+
+Automation & Storage:
+- CSV flat files (StudentPerformanceFactors.csv, student-mat.csv)
+- Pickle/Joblib serialized models (.pkl) and JSON metadata (.json)
+- Windows Batch launcher (run.bat) and Git/GitHub
+
+--------------------------------------------------------------------------------
+13. PURPOSE OF EACH TECHNOLOGY
+--------------------------------------------------------------------------------
+1. Python: Core programming language supporting the entire ML and API ecosystem.
+2. Pandas: Reads CSV datasets (including semicolon-delimited UCI data), checks
+   missing values and duplicates, filters out-of-bounds rows, computes feature
+   statistics (mean, median, min, max, groupby averages, correlations), and
+   samples random real student profiles.
+3. NumPy: Handles vectorized numerical computations, RMSE square-root math,
+   distribution counts, and exponential transformation (np.exp) for Logistic
+   Regression odds ratios.
+4. Scikit-learn: Provides ColumnTransformer, StandardScaler, OneHotEncoder,
+   Pipeline, train_test_split, KFold, StratifiedKFold, cross_val_score,
+   cross_val_predict, LinearRegression, LogisticRegression, DummyClassifier,
+   and all evaluation metrics (MAE, MSE, R^2, precision, recall, F1, balanced
+   accuracy, ROC-AUC, PR-AUC, Brier score, confusion matrix).
+5. Joblib: Efficiently serializes and deserializes fitted Scikit-learn Pipeline
+   objects (linear_model.pkl and academic_risk_model.pkl) containing both the
+   preprocessing transformers and estimators.
+6. FastAPI: Modern, high-performance Python web framework providing REST routes,
+   automatic OpenAPI/Swagger documentation (/docs), CORS middleware, and
+   application lifespan management (loading models cleanly on startup).
+7. Uvicorn: ASGI web server that executes the FastAPI backend on port 8000.
+8. Pydantic: Enforces strict request/response schema validation, data types,
+   literal category checks, and numeric range constraints (e.g., ge/le bounds).
+9. React 18: Component-based frontend UI library managing interactive form
+   state, debounced predictions, and multi-page rendering.
+10. React Router DOM: Client-side routing between /, /predict,
+    /risk-assessment, /insights, and /about without full page reloads.
+11. Vite: Fast frontend development server (port 5173) and production bundler.
+12. Recharts: Renders responsive data charts on the Insights page (Score
+    Distribution bar chart, Feature Correlation horizontal bar chart, Study
+    Hours and Attendance line charts).
+13. Lucide React: Consistent vector icons used across navigation, cards,
+    What-If scenarios, and risk indicators.
+
+--------------------------------------------------------------------------------
+14. COMPLETE DATASET INFORMATION
+--------------------------------------------------------------------------------
+ScorePredict intentionally maintains two completely separate datasets:
+
+DATASET 1: Student Performance Factors (data/StudentPerformanceFactors.csv)
+- Purpose: Training and evaluating Module 1 (Continuous Score Prediction).
+- File Format: Comma-separated values (.csv).
+- Dimensions: 6,607 rows x 20 total columns.
+- Target Range in Cleaned Data: 55 to 100 marks (mean = 67.2305, std = 3.8685,
+  median = 67.0). Zero records score below 55. Only 42 records (0.64%) score
+  above 80, 33 above 85, and 21 above 90.
+
+DATASET 2: UCI Student Performance — Mathematics (data/student-mat.csv)
+- Purpose: Training and evaluating Module 2 (Early Academic Risk Screening).
+- File Format: Semicolon-separated values (sep=';').
+- Dimensions: 395 rows x 33 total columns.
+- Target Variable Source: G3 (final Mathematics grade on 0–20 Portuguese scale;
+  mean = 10.42, std = 4.58, min = 0, max = 20, median = 11.0).
+- Binary Target Conversion: at_risk = 1 if G3 < 10 (fail), else 0 (pass).
+- Class Balance: 130 students At Risk (32.91%) and 265 students Likely to
+  Pass (67.09%).
+
+--------------------------------------------------------------------------------
+15. DATASET SOURCES AND ATTRIBUTION
+--------------------------------------------------------------------------------
+- Dataset 1 Source: Kaggle — "Student Performance Factors" authored by Lai
+  Nguyen (URL: https://www.kaggle.com/datasets/lainguyn123/student-performance-factors).
+- Dataset 2 Source: UCI Machine Learning Repository — "Student Performance"
+  dataset (ID 320, DOI: 10.24432/C5TG7T, License: CC BY 4.0), authored by
+  Paulo Cortez (2008), collected from secondary mathematics students in the
+  Alentejo region of Portugal
+  (URL: https://archive.ics.uci.edu/dataset/320/student+performance).
+
+--------------------------------------------------------------------------------
+16. NUMBER OF ORIGINAL AND CLEANED RECORDS
+--------------------------------------------------------------------------------
+Dataset 1 (StudentPerformanceFactors.csv):
+- Original records: 6,607
+- Removed records: 1 (row index 1525 had Exam_Score = 101, which violates the
+  valid 0–100 score range check)
+- Usable cleaned records: 6,606 (99.98% retained)
+
+Dataset 2 (student-mat.csv):
+- Original records: 395
+- Removed records: 0 (all 395 records passed domain and category validation)
+- Usable cleaned records: 395 (100% retained)
+
+--------------------------------------------------------------------------------
+17. INPUT FEATURES AND TARGET VARIABLES
+--------------------------------------------------------------------------------
+MODULE 1 (8 Selected Features -> 1 Continuous Target):
+Numerical Features (5):
+1. Hours_Studied: Weekly independent study hours (Train min: 1.0, max: 44.0,
+   median: 20.0, mean: 20.01, std: 5.97).
+2. Attendance: Classroom attendance percentage (Train min: 60.0, max: 100.0,
+   median: 80.0, mean: 80.0, std: 11.53).
+3. Previous_Scores: Prior examination score (Train min: 50.0, max: 100.0,
+   median: 75.0, mean: 75.03, std: 14.36).
+4. Sleep_Hours: Average sleep per night (Train min: 4.0, max: 10.0,
+   median: 7.0, mean: 7.02, std: 1.47).
+5. Tutoring_Sessions: Monthly tutoring sessions (Train min: 0.0, max: 8.0,
+   median: 1, mean: 1.49, std: 1.23).
+
+Categorical Features (3):
+6. Extracurricular_Activities: ['No', 'Yes'] (Training mode default: 'Yes').
+7. Access_to_Resources: ['Low', 'Medium', 'High'] (Training mode: 'Medium').
+8. Parental_Involvement: ['Low', 'Medium', 'High'] (Training mode: 'Medium').
+
+Note: An earlier 5-feature baseline used only Hours_Studied, Attendance,
+Previous_Scores, Sleep_Hours, and Extracurricular_Activities. Tutoring_Sessions,
+Access_to_Resources, and Parental_Involvement were added in the upgrade. (11
+other columns in the CSV—such as Teacher_Quality, Motivation_Level, Gender,
+School_Type—were not included in the final feature set.)
+
+Target Variable (Module 1):
+- Exam_Score (continuous score on a 0 to 100 scale).
+
+MODULE 2 (10 Pre-Examination Features -> 1 Binary Target):
+Numerical / Ordinal Features (4):
+1. age: Student age in years (Range: 15 to 22, train median: 17).
+2. studytime: Weekly study bracket (1: <2 hrs, 2: 2–5 hrs, 3: 5–10 hrs,
+   4: >10 hrs; train median: 2).
+3. failures: Past class failures (0, 1, 2, or 3 [meaning 3+]; train median: 0).
+4. absences: Number of school absences (Train/dataset range: 0 to 75, train
+   median: 4; API Pydantic upper bound allows up to 100).
+
+Categorical Binary Features (6 — values 'no' or 'yes'):
+5. schoolsup: Extra educational support from school (train mode default: 'no').
+6. famsup: Family educational support (train mode default: 'yes').
+7. paid: Extra paid classes in math (train mode default: 'no').
+8. activities: Extracurricular activities (train mode default: 'no').
+9. higher: Wants to pursue higher education (train mode default: 'yes').
+10. internet: Home internet access (train mode default: 'yes').
+
+Excluded Grade Columns:
+- G1 (Period 1 grade) and G2 (Period 2 grade) are intentionally excluded from
+  features so that risk assessment works BEFORE exam grades exist.
+
+Target Variable (Module 2):
+- at_risk (binary integer: 1 if G3 < 10 ["At Risk"], 0 if G3 >= 10 ["Likely
+  to Pass"]).
+
+--------------------------------------------------------------------------------
+18. DATA PREPROCESSING
+--------------------------------------------------------------------------------
+Module 1 (backend/ml/preprocess.py — load_and_validate_data):
+- Reads StudentPerformanceFactors.csv.
+- Enforces domain validation rules using a boolean mask:
+  * 0 <= Exam_Score <= 100 (eliminates Exam_Score = 101 outlier row).
+  * Hours_Studied >= 0, Tutoring_Sessions >= 0, Sleep_Hours > 0.
+  * 0 <= Attendance <= 100, 0 <= Previous_Scores <= 100.
+  * Valid category memberships for Extracurricular_Activities,
+    Access_to_Resources, and Parental_Involvement.
+
+Module 2 (backend/risk_model/preprocess.py — load_and_validate_risk_data):
+- Reads student-mat.csv with semicolon delimiter (sep=';').
+- Derives binary target at_risk = (G3 < 10).astype(int).
+- Enforces valid ranges: 15 <= age <= 22, studytime in {1,2,3,4}, failures in
+  {0,1,2,3}, absences >= 0, 0 <= G3 <= 20, and binary categories {'no', 'yes'}.
+
+--------------------------------------------------------------------------------
+19. MISSING VALUE AND DUPLICATE HANDLING
+--------------------------------------------------------------------------------
+In Dataset 1 (StudentPerformanceFactors.csv):
+- Missing value counts are explicitly audited on all 8 selected features plus
+  Exam_Score. Result: 0 missing values across all 9 columns in all 6,607 rows.
+  (Although 3 unused columns in the 20-column CSV—Teacher_Quality [78],
+  Parental_Education_Level [90], and Distance_from_Home [67]—had missing
+  values, they are outside the selected 8 features.)
+- Full duplicate check across raw records: df_raw.duplicated().sum() = 0
+  duplicates.
+
+In Dataset 2 (student-mat.csv):
+- All 395 rows have complete values across the 10 selected features and G3
+  (0 missing values, 0 records removed by validation mask).
+
+--------------------------------------------------------------------------------
+20. FEATURE ENCODING AND SCALING
+--------------------------------------------------------------------------------
+Both pipelines use Scikit-learn ColumnTransformer inside a Pipeline so all
+transformations are learned strictly on the training set (X_train):
+
+Module 1 ColumnTransformer (build_preprocessor):
+- Numerical Transformer ('num'): StandardScaler() applied to the 5 numerical
+  features (Hours_Studied, Attendance, Previous_Scores, Sleep_Hours,
+  Tutoring_Sessions). StandardScaler transforms each feature x to
+  z = (x - mean) / std using training mean and standard deviation.
+- Categorical Transformer ('cat'): OneHotEncoder with explicit category order
+  ([['No', 'Yes'], ['Low', 'Medium', 'High'], ['Low', 'Medium', 'High']]),
+  drop='first', sparse_output=False, handle_unknown='ignore'.
+  Dropping the first category creates 5 binary indicator columns:
+  1. Extracurricular_Activities_Yes (reference: 'No')
+  2. Access_to_Resources_Medium (reference: 'Low')
+  3. Access_to_Resources_High (reference: 'Low')
+  4. Parental_Involvement_Medium (reference: 'Low')
+  5. Parental_Involvement_High (reference: 'Low')
+  Result: 5 scaled numerical + 5 dummy binary columns = 10 model inputs.
+
+Module 2 ColumnTransformer (build_risk_preprocessor):
+- Numerical Transformer ('num'): StandardScaler() applied to the 4 numeric/
+  ordinal features (age, studytime, failures, absences).
+- Categorical Transformer ('cat'): OneHotEncoder with categories
+  [['no', 'yes']] * 6, drop='first', sparse_output=False,
+  handle_unknown='ignore'.
+  This produces 6 binary indicator columns (*_yes, reference: 'no').
+  Result: 4 scaled numerical + 6 binary columns = 10 model inputs.
+
+--------------------------------------------------------------------------------
+21. TRAINING AND TESTING DATA
+--------------------------------------------------------------------------------
+Module 1 Split (backend/ml/preprocess.py — split_dataset):
+- Ratio: 80% training / 20% testing (test_size=0.2, random_state=42).
+- Training samples: 5,284 records.
+- Testing samples: 1,322 records.
+- Additionally, 5-Fold Cross-Validation (KFold(n_splits=5, shuffle=True,
+  random_state=42)) is executed on the 5,284 training samples.
+
+Module 2 Split (backend/risk_model/preprocess.py — split_risk_dataset):
+- Ratio: 80% training / 20% testing (test_size=0.2, random_state=42,
+  stratify=y).
+- Stratification preserves the 32.9% failure ratio in both splits.
+- Training samples: 316 records.
+- Testing samples: 79 records (26 At Risk, 53 Likely to Pass).
+- Additionally, 5-Fold Stratified Cross-Validation (StratifiedKFold(n_splits=5,
+  shuffle=True, random_state=42)) is executed on the 316 training samples.
+
+--------------------------------------------------------------------------------
+22. MACHINE LEARNING METHODOLOGY
+--------------------------------------------------------------------------------
+Data flows sequentially through two parallel, decoupled ML workflows:
+
+Workflow 1 (Score Prediction):
+StudentPerformanceFactors.csv -> load_and_validate_data -> 80/20 split ->
+Pipeline(ColumnTransformer + LinearRegression) -> fit on X_train -> evaluate
+against 5-feature baseline + 5-fold CV -> export linear_model.pkl +
+model_metadata.json -> loaded by Predictor (backend/app/predictor.py).
+
+Workflow 2 (Risk Assessment):
+student-mat.csv (sep=';') -> derive at_risk (G3 < 10) -> validate ->
+stratified 80/20 split -> Pipeline(ColumnTransformer + LogisticRegression with
+class_weight='balanced', max_iter=1000) -> compare against DummyClassifier ->
+Stratified 5-fold CV -> evaluate at threshold 0.45 -> export
+academic_risk_model.pkl + risk_metadata.json -> loaded by RiskPredictor
+(backend/risk_model/predictor.py).
+
+Crucial Methodology Safeguard:
+All dataset-derived frontend defaults (medians and modes) and scaler stats
+are computed ONLY from X_train, never from the test set or full CSV, preventing
+data leakage.
+
+--------------------------------------------------------------------------------
+23. MULTIPLE LINEAR REGRESSION EXPLANATION
+--------------------------------------------------------------------------------
+Multiple Linear Regression (MLR) models a continuous target variable y as a
+linear weighted sum of multiple predictor variables plus a baseline intercept.
+In Ordinary Least Squares (OLS), Scikit-learn finds the intercept beta_0 and
+slope coefficients beta_1 ... beta_p that minimize the Residual Sum of Squares
+(sum of squared differences between actual scores y_i and predicted scores
+y_hat_i across the 5,284 training rows).
+
+Because numerical inputs are standardized with StandardScaler before fitting,
+each numerical coefficient represents the predicted point change in Exam_Score
+for a +1 standard deviation increase in that feature, holding all other
+features constant. Categorical dummy coefficients represent the score shift
+when switching from the dropped baseline category ('No' or 'Low') to that
+specific tier ('Yes', 'Medium', or 'High').
+
+--------------------------------------------------------------------------------
+24. LOGISTIC REGRESSION EXPLANATION
+--------------------------------------------------------------------------------
+Despite its name, Logistic Regression is a supervised **classification**
+algorithm used to estimate class membership probabilities between 0 and 1.
+First, it computes a linear score z (called log-odds or logit) from the scaled
+and encoded features. Next, it passes z through the Sigmoid (logistic) function
+to map (-infinity, +infinity) into (0, 1), producing P(at_risk = 1 | x).
+
+In ScorePredict, two important configurations are applied:
+1. class_weight='balanced': Because only 32.91% of students are at risk (class
+   imbalance), Scikit-learn automatically weights the minority class higher
+   during loss optimization so the model does not ignore failing students.
+2. decision_threshold = 0.45: Instead of the default 0.50 cutoff, if
+   P(at_risk) >= 0.45, the student is flagged as "At Risk" ("Academic Support
+   Recommended"). Lowering the cutoff slightly catches more truly struggling
+   students (higher recall), which is desirable for educational early support.
+
+--------------------------------------------------------------------------------
+25. MODEL EQUATIONS
+--------------------------------------------------------------------------------
+MODULE 1 — MULTIPLE LINEAR REGRESSION EQUATION:
+
+  z_j = (x_j - mu_j) / sigma_j   for each numerical feature j in {1..5}
+
+  y_hat = beta_0 + sum(beta_j * z_j) + sum(beta_k * dummy_k)
+
+With actual trained weights from backend/models/model_metadata.json:
+  Intercept (beta_0) = 64.6322
+
+  y_hat = 64.6322
+        + 1.7417 * z(Hours_Studied)             [mean=20.0091, std=5.9672]
+        + 2.2908 * z(Attendance)                [mean=79.9951, std=11.5332]
+        + 0.6889 * z(Previous_Scores)           [mean=75.0343, std=14.3632]
+        - 0.0131 * z(Sleep_Hours)               [mean=7.0221,  std=1.4698]
+        + 0.6002 * z(Tutoring_Sessions)         [mean=1.4911,  std=1.2326]
+        + 0.5816 * I(Extracurricular == 'Yes')
+        + 1.1323 * I(Access_to_Resources == 'Medium')
+        + 2.1027 * I(Access_to_Resources == 'High')
+        + 0.9679 * I(Parental_Involvement == 'Medium')
+        + 2.0410 * I(Parental_Involvement == 'High')
+
+Note: StandardScaler uses the reference category ('No' or 'Low') as 0, so the
+intercept 64.6322 represents a student with average numerical features AND the
+baseline categories (Extracurricular='No', Resources='Low', Parental='Low').
+
+MODULE 2 — LOGISTIC REGRESSION EQUATION:
+
+  Logit:  z = beta_0 + sum(beta_i * feature_i)
+  Sigmoid: P(At Risk | x) = 1 / (1 + exp(-z))
+
+  Classification Rule: At Risk if P(At Risk | x) >= 0.45 else Likely to Pass
+  Odds Ratio (OR) for feature i: OR_i = exp(beta_i)
+
+With actual trained weights from backend/risk_model/models/risk_metadata.json:
+  Intercept (beta_0) = 0.0746
+  Coefficients & Odds Ratios:
+  - age:            coef = +0.3504   (OR = 1.4196, Increases Risk)
+  - studytime:      coef = -0.0398   (OR = 0.9610, Reduces Risk)
+  - failures:       coef = +0.6279   (OR = 1.8737, Increases Risk)
+  - absences:       coef = +0.1070   (OR = 1.1130, Increases Risk)
+  - schoolsup_yes:  coef = +0.8424   (OR = 2.3219, Increases Risk*)
+  - famsup_yes:     coef = +0.5124   (OR = 1.6693, Increases Risk*)
+  - paid_yes:       coef = -0.0204   (OR = 0.9798, Reduces Risk)
+  - activities_yes: coef = +0.1820   (OR = 1.1996, Increases Risk)
+  - higher_yes:     coef = -0.5302   (OR = 0.5885, Reduces Risk)
+  - internet_yes:   coef = -0.1803   (OR = 0.8350, Reduces Risk)
+
+  *Important Domain Note: Receiving school/family extra support correlates
+  positively with failure risk in observational data because schools typically
+  assign extra support to students who are already struggling (selection bias,
+  not causation).
+
+--------------------------------------------------------------------------------
+26. MODEL TRAINING PROCEDURE
+--------------------------------------------------------------------------------
+Both training modules can be executed independently from the root directory:
+1. Model 1 Training: python -m backend.ml.train
+   - Loads and validates StudentPerformanceFactors.csv (6,606 rows).
+   - Trains both the 5-feature baseline Pipeline and 8-feature production
+     Pipeline on the identical 80:20 split (5,284 train / 1,322 test).
+   - Computes 5-fold CV, test metrics, distribution statistics, theoretical
+     ceiling (exhaustive categorical grid over extreme numerical values),
+     and training-split feature ranges/defaults.
+   - Exports backend/models/linear_model.pkl and model_metadata.json.
+
+2. Model 2 Training: python -m backend.risk_model.train
+   - Loads and validates student-mat.csv (395 rows).
+   - Creates stratified 80:20 split (316 train / 79 test).
+   - Fits a DummyClassifier(strategy='most_frequent') baseline.
+   - Runs Stratified 5-fold cross-validation (cross_val_predict) on training
+     data for LogisticRegression(class_weight='balanced', max_iter=1000).
+   - Fits final pipeline on X_train and evaluates at threshold = 0.45.
+   - Computes odds ratios and training-split feature ranges/defaults.
+   - Exports backend/risk_model/models/academic_risk_model.pkl and
+     risk_metadata.json.
+
+--------------------------------------------------------------------------------
+27. MODEL EVALUATION
+--------------------------------------------------------------------------------
+Module 1 Metrics (backend/ml/evaluate.py):
+- MAE (Mean Absolute Error): Average absolute difference |y - y_hat| in marks.
+- MSE (Mean Squared Error): Average squared residual error (penalizes outliers).
+- RMSE (Root Mean Squared Error): Square root of MSE, expressed in marks.
+- R^2 Score (Coefficient of Determination): Proportion of variance in Exam_Score
+  explained by the model (1 - SS_res / SS_tot). Not to be called "accuracy".
+- 5-Fold Cross-Validation R^2: Mean and std across 5 shuffled folds of X_train.
+
+Module 2 Metrics (backend/risk_model/evaluate.py):
+- Precision (At Risk): TP / (TP + FP) — fraction of flagged students truly failing.
+- Recall / Sensitivity (At Risk): TP / (TP + FN) — fraction of all failing
+  students successfully caught by screening. Crucial here so at-risk students
+  are not missed.
+- F1-Score: Harmonic mean of Precision and Recall.
+- Balanced Accuracy: Average of sensitivity (TPR) and specificity (TNR); ideal
+  for imbalanced datasets (where predicting "all pass" would score 67.1% raw
+  accuracy on test data yet catch 0 failing students).
+- ROC-AUC: Area under Receiver Operating Characteristic curve across thresholds.
+- PR-AUC: Area under Precision-Recall curve (average precision score).
+- Brier Score: Mean squared difference between predicted probability and actual
+  binary outcome (lower indicates better probability calibration).
+- Confusion Matrix: Counts of TN, FP, FN, and TP on the 79-student test split.
+
+--------------------------------------------------------------------------------
+28. ACTUAL EVALUATION RESULTS
+--------------------------------------------------------------------------------
+MODULE 1 COMPARISON (1,322 Held-Out Test Samples):
+- Five-Feature Baseline Model:
+  * MAE: 1.3242 marks
+  * MSE: 4.5179
+  * RMSE: 2.1255 marks
+  * R^2 Score: 0.6584
+  * 5-Fold CV R^2: 0.5673 (std 0.0526)
+  * Observed Max Prediction (all data): 77.03 marks
+  * Theoretical Boundary Ceiling: 79.61 marks
+
+- Eight-Feature Production Model (Currently Deployed):
+  * MAE: 0.9097 marks (-31.3% error reduction vs baseline)
+  * MSE: 3.2857 (-27.3% variance error reduction)
+  * RMSE: 1.8127 marks (-14.7% reduction)
+  * R^2 Score: 0.7515 (+14.1% relative improvement in variance explained)
+  * 5-Fold CV R^2: 0.6563 (std 0.0646)
+  * Observed Max Prediction (all data): 79.27 marks
+  * Theoretical Boundary Ceiling: 84.73 marks (can_predict_above_80 = true)
+
+MODULE 2 COMPARISON (79 Stratified Test Samples: 26 At Risk, 53 Pass):
+- Dummy Baseline (DummyClassifier, strategy='most_frequent', threshold 0.5):
+  * Balanced Accuracy: 0.5000 (50.00%)
+  * Recall (At Risk): 0.0000 (0 / 26)
+  * Precision (At Risk): 0.0000
+  * F1-Score: 0.0000
+  * ROC-AUC / PR-AUC: 0.5000 / 0.3291
+  * Brier Score: 0.3291
+  * Confusion Matrix: TN = 53, FP = 0, FN = 26, TP = 0
+
+- Class-Weighted Logistic Regression (threshold = 0.45):
+  * Balanced Accuracy: 0.7239 (72.39%)  [+22.39% over Dummy]
+  * Recall (At Risk): 0.7308 (73.08%, 19 / 26 captured)
+  * Precision (At Risk): 0.5588 (55.88%, 19 / 34 flagged)
+  * F1-Score: 0.6333
+  * ROC-AUC / PR-AUC: 0.7565 / 0.6141
+  * Brier Score: 0.2006 (better calibrated than 0.3291 baseline)
+  * Confusion Matrix: TN = 38, FP = 15, FN = 7, TP = 19
+  * 5-Fold Stratified CV (on 316 train samples, t = 0.45):
+    CV Balanced Accuracy = 0.6378, CV F1 = 0.5316, CV ROC-AUC = 0.6725,
+    CV PR-AUC = 0.5151, CV Precision = 0.4737, CV Recall = 0.6058.
+
+--------------------------------------------------------------------------------
+29. BACKEND ARCHITECTURE
+--------------------------------------------------------------------------------
+The backend lives under backend/ and follows a modular separation of concerns:
+- backend/ml/ and backend/risk_model/: Offline training, preprocessing, and
+  evaluation scripts + saved artifacts (models/).
+- backend/experimental/: Isolated 4-feature synthetic-augmented pipeline
+  (data_loader.py, preprocessing.py, evaluate.py, train.py, metadata.py,
+  predict.py, models/experimental_linear_model.pkl, experimental_metadata.json,
+  and results/evaluation_diagnostics.json).
+- backend/app/main.py: Initializes FastAPI app, attaches lifespan hook (calls
+  predictor_instance.load_model()), enables CORS for all origins so React on
+  localhost:5173 can talk to localhost:8000, and mounts router at both "" and
+  "/api".
+- backend/app/schemas.py: 21 Pydantic BaseModel classes validating every request
+  and response payload strictly across all 3 pipelines (types, min/max bounds,
+  exact bool/int 0-1 check for has_tutoring, literal categories).
+- backend/app/predictor.py: Singleton `predictor_instance` handling Model 1
+  inference, score band classification, mathematical contribution decomposition,
+  What-If scenario simulation, random dataset sampling, and cached dataset EDA
+  statistics + insights (including attaching risk model metadata).
+- backend/risk_model/predictor.py: Singleton `risk_predictor_instance` handling
+  Model 2 probability prediction, decision thresholding, educational headline/
+  disclaimer generation, tailored support actions, and random UCI sampling.
+- backend/experimental/predict.py: Singleton `experimental_predictor_instance`
+  providing isolated 4-feature inference (`raw_predicted_score`, `[0, 100]`
+  display clipping flag) and `sample_random_profile()`.
+- backend/app/routes.py: APIRouter defining all 12 GET/POST endpoints with HTTP
+  503/500 error handling.
+- backend/tests/test_experimental.py: Pytest suite verifying raw CSV integrity,
+  leakage-free splits, holdout metrics, OpenAPI routes, and Pydantic checks.
+
+--------------------------------------------------------------------------------
+30. FRONTEND ARCHITECTURE
+--------------------------------------------------------------------------------
+The React frontend (frontend/src/) uses Vite and React Router DOM:
+- main.jsx: Mounts App inside React.StrictMode and imports styles/global.css.
+- App.jsx: Wraps navigation (Navbar), ErrorBoundary, Routes (/, /predict,
+  /risk-assessment, /insights, /about, wildcard fallback to /), and footer.
+- api/client.js: Centralized fetch wrapper (`request()`) using VITE_API_BASE_URL
+  (defaulting to http://localhost:8000), throwing clear messages on connection
+  or HTTP errors.
+- styles/theme.css & global.css: Design tokens (purple primary #5B3FD6, clean
+  white cards #FFFFFF, off-white canvas #F8F7FC, responsive grid-2/3/4).
+- Reusable Components:
+  * Navbar.jsx: Sticky navigation with active tab state and mobile drawer.
+  * SliderInput.jsx: Range slider with configurable step (1 or 0.1) and dynamic
+    purple fill percentage bar `((value - min) / (max - min)) * 100`.
+  * ScoreGauge.jsx: Semi-circular SVG arc gauge + descriptive cohort badges.
+  * FactorChart.jsx: Diverging horizontal bar chart (negative left red, positive
+    right purple) verifying Baseline + Contributions = Reconstructed Total.
+  * WhatIfInsights.jsx: Actionable delta cards showing real modified scores.
+  * ExperimentalPredictorPanel.jsx: Additional 4-Feature Harmonized Model UI
+    (`MULTI-DATASET` badge) with Reset, Generate Random, 0.1-step Attendance &
+    Hours_Studied sliders, Tutoring binary toggle, Raw Model Output, and Dataset
+    & Validation Note.
+  * StatCard.jsx, LoadingState.jsx, ErrorState.jsx, ErrorBoundary.jsx.
+- Pages:
+  * Home.jsx: Landing overview + live production model KPIs from /metadata.
+  * Predict.jsx: Interactive 8-feature predictor dashboard with Prediction Pipeline
+    Selection switcher (`Standard 8-Feature Model` vs `Additional 4-Feature Model`),
+    Reset, Generate Random, 250ms debounce, ScoreGauge, FactorChart, and
+    WhatIfInsights.
+  * RiskAssessment.jsx: 10-feature UCI risk screening form with Generate Random
+    Profile, risk probability meter vs 45% threshold, disclaimer, and actions.
+  * Insights.jsx: Full analytics page showing Model 1 EDA/distributions/
+    correlations/5-vs-8 comparison/high-score bounds AND Model 2 UCI metrics/
+    confusion matrices/odds ratios.
+  * About.jsx: Methodology, technology stack, and dataset attributions.
+
+--------------------------------------------------------------------------------
+31. API FUNCTIONALITY
+--------------------------------------------------------------------------------
+Mounted at root "" and also prefixed under "/api":
+
+Score Predictor Endpoints (Module 1):
+1. GET  /health           -> {"status": "healthy"|"degraded", "model_loaded", "version"}
+2. GET  /metadata         -> Dataset/model stats, coefficients, scaler_params,
+                             feature_ranges, input_defaults, baseline vs prod.
+3. POST /predict          -> Accepts PredictionRequest (8 features), returns
+                             PredictionResponse (scores, classification,
+                             contributions, reconstructed_score, 8 what-if items).
+4. POST /random-profile   -> Returns RandomProfileResponse (8 sampled inputs;
+                             Exam_Score is intentionally omitted).
+5. GET  /insights         -> Returns InsightsResponse (dataset overview, score
+                             bins, correlation matrix, bivariate curves, 5-vs-8
+                             comparison, regression coefficients, high-score
+                             analysis, limitations, and academic_risk_analysis).
+
+Academic Risk Endpoints (Module 2):
+6. GET  /risk/health      -> RiskHealthResponse (model_loaded, status, version).
+7. GET  /risk/metadata    -> Full contents of risk_metadata.json (UCI dataset
+                             details, evaluation metrics, confusion matrix, CV,
+                             odds ratios, feature ranges, defaults).
+8. POST /risk/predict     -> Accepts RiskPredictionRequest (10 UCI features),
+                             returns RiskPredictionResponse (probability, %,
+                             is_at_risk, headline, explanation, disclaimer,
+                             tailored recommended_actions list).
+9. POST /risk/random-profile -> Samples a real row from UCI student-mat.csv
+                             returning only the 10 input features (never G3).
+
+Additional 4-Feature Harmonized Model Endpoints (backend/experimental/):
+10. GET  /experimental/metadata -> Provenance, synthetic caveats, feature mappings,
+                                   fitted equation/defaults, and Model B/C/D
+                                   holdout evaluation metrics.
+11. POST /experimental/predict  -> Accepts ExperimentalPredictionRequest (4
+                                   harmonized features), returns clamped [0, 100]
+                                   score, raw_predicted_score, was_clipped flag,
+                                   features_used, and synthetic dataset disclaimer.
+12. POST /experimental/random-profile -> Samples 1 harmonized 4-feature profile from
+                                   student_scores_experimental_merged.csv returning
+                                   only {Previous_Scores, Attendance, Hours_Studied,
+                                   has_tutoring} (never Exam_Score).
+
+--------------------------------------------------------------------------------
+32. PREDICTION WORKFLOW
+--------------------------------------------------------------------------------
+Step-by-step lifecycle when predicting a score on /predict:
+1. Mount & Init: Predict.jsx calls GET /metadata -> stores feature ranges
+   (min/max/medians) and populates initial form state with training medians
+   and modes -> immediately triggers POST /predict for initial baseline output.
+2. User Interaction: User drags a slider (e.g., Study Hours) or clicks a
+   segmented button (e.g., Access to Resources = High).
+3. Debounce: SliderInput updates UI immediately (smooth fillPercentage track);
+   Predict.jsx sets a 250ms debounce timer and tracks `latestInputsRef` so stale
+   responses never overwrite newer state.
+4. API Request: POST /predict sends JSON with all 8 fields to FastAPI.
+5. Validation: Pydantic PredictionRequest validates types and numeric bounds.
+6. Inference: Predictor.predict() builds a single-row DataFrame ordered by
+   FEATURE_COLUMNS, calls `self.pipeline.predict(input_df)[0]`, clamps a copy
+   to [0, 100] for `rounded_score` and `classify_score()`, computes factor
+   contributions and 8 what-if predictions.
+7. UI Render: Predict.jsx updates ScoreGauge, FactorChart, and WhatIfInsights.
+
+--------------------------------------------------------------------------------
+33. FEATURE CONTRIBUTION CALCULATION
+--------------------------------------------------------------------------------
+Inside backend/app/predictor.py (`predict()`):
+1. Extract the fitted ColumnTransformer (`preprocessor`) and LinearRegression
+   (`regressor`) from `self.pipeline.named_steps`.
+2. Transform the 1-row input DataFrame into the 10-element preprocessed array
+   `transformed = preprocessor.transform(input_df)[0]`.
+   - Indices 0..4 hold z-scores for the 5 numerical features.
+   - Indices 5..9 hold 0/1 flags for the 5 OneHotEncoded dummy variables.
+3. Multiply each element by its learned regression weight (`transformed[i] *
+   regressor.coef_[i]`).
+4. Group multi-level categorical dummies back into their parent feature so users
+   see 8 clear contributions instead of confusing dummy fragments:
+   - `Access_to_Resources` contribution = `transformed[6]*coefs[6] + transformed[7]*coefs[7]`
+   - `Parental_Involvement` contribution = `transformed[8]*coefs[8] + transformed[9]*coefs[9]`
+5. Compute `reconstructed_score = round(intercept + sum(contributions), 3)`.
+   This equals `predicted_score` mathematically (within rounding tolerance),
+   displayed right at the bottom of FactorChart.jsx!
+
+--------------------------------------------------------------------------------
+34. WHAT-IF ANALYSIS
+--------------------------------------------------------------------------------
+Inside backend/app/predictor.py, 8 targeted scenario simulations are computed
+by cloning the user's current input dictionary, modifying ONE feature at a
+time, and calling `self.pipeline.predict()` on the modified DataFrame:
+1. study_plus_1: Hours_Studied + 1 hr/week (if <= training max 44.0) -> ~+0.29 pts
+2. attendance_plus_5: Attendance + 5% (if <= max 100.0) -> ~+0.99 pts
+3. previous_plus_1: Previous_Scores + 1 pt (if <= max 100.0) -> ~+0.05 pts
+4. sleep_plus_1: Sleep_Hours + 1 hr/night (if <= max 10.0) -> ~-0.01 pts
+5. tutoring_plus_1: Tutoring_Sessions + 1 session/month (if <= max 8) -> ~+0.49 pts
+6. resources_upgrade: Low -> Medium (+1.13 pts) or Medium -> High (+0.97 pts)
+7. parental_upgrade: Low -> Medium (+0.97 pts) or Medium -> High (+1.07 pts)
+8. extracurricular_toggle: Switches No <-> Yes (~+/-0.58 pts)
+
+If a feature is already at its upper dataset boundary (e.g. Attendance = 98
+where +5 exceeds 100, or Resources = High), the scenario returns
+`is_applicable: False`, `"Maximum boundary reached"`, and `score_difference: 0.0`
+so the model never misleads users by extrapolating beyond valid limits.
+
+--------------------------------------------------------------------------------
+35. RANDOM STUDENT PROFILE GENERATION
+--------------------------------------------------------------------------------
+`/predict` (both Standard 8-Feature and Additional 4-Feature modes) and
+`/risk-assessment` provide non-leaking random profile sampling:
+- Standard 8-Feature ("Generate Random" -> POST /random-profile): Calls
+  `load_and_validate_data()` and `.sample(n=1, random_state=None).iloc[0]`.
+- Additional 4-Feature ("Generate Random" -> POST /experimental/random-profile):
+  `ExperimentalPredictor.sample_random_profile()` reads
+  `data/processed/student_scores_experimental_merged.csv` and samples 1 row
+  across `EXPERIMENTAL_FEATURES`, returning 1-decimal `Previous_Scores`,
+  `Attendance`, and `Hours_Studied` plus integer `has_tutoring`. Frontend sliders
+  use `step={0.1}` on `Attendance` and `Hours_Studied` to display exact values.
+- Academic Risk ("Generate Random Profile" -> POST /risk/random-profile): Calls
+  `load_and_validate_risk_data()` on UCI `student-mat.csv`.
+- Privacy & Integrity Rule: Only input features (8, 4, or 10) are returned.
+  Actual ground-truth targets (`Exam_Score`, `G3`) and audit metadata (`record_id`,
+  `data_source`, `split_role`) are NEVER returned; React immediately populates the
+  controls and triggers a live prediction request.
+
+--------------------------------------------------------------------------------
+36. ACADEMIC RISK ASSESSMENT
+--------------------------------------------------------------------------------
+Implemented across backend/risk_model/ and frontend/src/pages/RiskAssessment.jsx:
+1. Accepts 10 pre-examination attributes from the UCI domain.
+2. Uses `risk_pipeline.predict_proba(input_df)[0][1]` to compute exact probability
+   of failing (G3 < 10).
+3. Applies calibrated threshold `0.45`:
+   - If probability >= 0.45 -> `predicted_class = "At Risk"`,
+     `result_headline = "Academic Support Recommended"`, `risk_level = "Elevated Risk"`.
+   - Otherwise -> `predicted_class = "Likely to Pass"`,
+     `result_headline = "Lower Predicted Academic Risk"`, `risk_level = "Low Risk"`.
+4. Tailored Recommendations (`generate_recommendations()`): Inspects each of
+   the user's modifiable risk factors (failures > 0, absences >= 10, studytime
+   == 1, schoolsup == 'no', famsup == 'no', paid == 'no', higher == 'no',
+   internet == 'no') and builds constructive, non-punitive action items (or a
+   positive reinforcement card if all support conditions are already met).
+5. Always displays a clear disclaimer noting it is an educational screening
+   estimate, not a definitive academic judgment.
+
+--------------------------------------------------------------------------------
+37. MODEL LIMITATIONS
+--------------------------------------------------------------------------------
+1. Statistical Association vs. Causation: Regression and logistic coefficients
+   capture observational correlations (e.g., negative weight -0.0131 on
+   Sleep_Hours or positive odds ratio 2.32 on schoolsup), NOT causal effect.
+2. Linear & Additive Assumptions: Multiple Linear Regression cannot capture
+   non-linear interactions (e.g., diminishing returns of 40+ study hours or
+   interactive synergy between attendance and tutoring).
+3. Right-Skewed / Compressed Score Distribution (Module 1): Clean Exam_Score
+   has std = 3.87 and minimum = 55, with only 0.64% above 80. OLS predicts
+   closer to the mean (regression to the mean), capping observed dataset
+   predictions at 79.27 (though extreme optimal inputs can reach 84.73).
+4. Unbounded Linear Predictions: Although UI gauges clamp display to [0, 100],
+   raw OLS predictions can theoretically exceed 100 or fall below 0 if extreme
+   out-of-range inputs are supplied.
+5. Small Cohort & Geographic Specificity (Module 2): UCI student-mat.csv has
+   only 395 students from two Portuguese secondary schools (2008). Cultural,
+   grading, and institutional differences mean it requires local retraining
+   and validation before deployment in Indian B.Tech colleges or other schools.
+6. Excluded Internal Factors: Cognitive factors, exam anxiety, curriculum
+   difficulty, and faculty quality are omitted or not represented in runtime
+   forms.
+
+--------------------------------------------------------------------------------
+38. APPLICATIONS
+--------------------------------------------------------------------------------
+1. Academic Early-Warning Dashboards: Advisors can triage first-year students
+   needing foundational math tutoring or attendance check-ins early in a term.
+2. Student Self-Reflection Tools: Learners can test realistic lifestyle and
+   study adjustments via What-If exploration.
+3. Institutional Resource Planning: Helps departments see how resource access
+   and tutoring correlate with score uplift.
+4. Machine Learning Education: Serves as a complete reference architecture for
+   teaching data validation, Scikit-learn Pipelines, model explainability,
+   imbalanced classification evaluation, and React-FastAPI integration.
+
+--------------------------------------------------------------------------------
+39. FUTURE SCOPE
+--------------------------------------------------------------------------------
+1. Institutional Dataset Collection & Calibration: Retrain models using local
+   college attendance, assignment, and internal score records rather than
+   relying solely on Kaggle/UCI cohorts.
+2. Non-Linear & Ensemble Comparisons: Benchmark MLR/Logistic Regression against
+   Ridge/Lasso, Gradient Boosting, or Random Forests with SHAP explainability.
+3. External & Temporal Validation: Validate trained pipelines across future
+   academic years and multiple institutions to measure real-world drift.
+4. Authenticated Advisor Portal & Persistence: Add PostgreSQL/SQLite storage,
+   role-based access control, and batch CSV upload for counselors.
+5. Automated Unit & Integration Test Suites: Add Pytest CI pipelines covering
+   edge cases and Vitest/Playwright tests for React UI interactions.
+
+--------------------------------------------------------------------------------
+40. FINAL CONCLUSION
+--------------------------------------------------------------------------------
+ScorePredict successfully delivers a complete, transparent, dual-module
+machine learning engineering application. By pairing an upgraded 8-feature
+Multiple Linear Regression score estimator (R^2 = 0.7515, MAE = 0.9097) with
+an independent UCI-based Class-Weighted Logistic Regression early-warning
+classifier (73.08% recall, 72.39% balanced accuracy), and validating synthetic
+low-score integration strictly inside an isolated 4-feature pipeline without
+corrupting production data, the system demonstrates strong full-stack software
+integration alongside mature ML judgment: diagnosing dataset gaps honestly,
+preventing data leakage, proving baseline improvements quantitatively, and
+prioritizing explainability and ethics in student analytics.
+
+--------------------------------------------------------------------------------
+41. ADDITIONAL 4-FEATURE HARMONIZED MODEL & SYNTHETIC AUGMENTATION STUDY
+--------------------------------------------------------------------------------
+To rigorously test whether adding synthetic low-score observations (< 55 marks)
+improves score prediction without compromising the Standard 8-Feature Model:
+- Additional Dataset: Statistics Quest `student_scores` (`400` deterministic
+  synthetic grade-11 math profiles, CC0-1.0, seed `20241022`, containing `27`
+  rows `< 55`), stored unmodified at `data/raw/statistics_quest_student_scores.csv`
+  and stratified `80:20` (`320` train / `80` test). Merged audit file saved at
+  `data/processed/student_scores_experimental_merged.csv` (`7,006` rows).
+- Harmonized 4 Features (no fabricated fields): `Previous_Scores`, `Attendance`,
+  `Hours_Studied`, and lossy binary `has_tutoring` (`Tutoring_Sessions > 0` /
+  `tutoring == True`); the 4 unavailable Kaggle features are excluded.
+- Empirical Evaluation & Honest Negative Result:
+  * Standard 8-Feature Model (Model A, 5,284 KAG): MAE 0.9097, R^2 0.7515.
+  * Kaggle 4-Feature Baseline (Model B, 5,284 KAG): MAE 1.3052, R^2 0.6653.
+  * 100-SQ Ablation (Model D, 5,284 + 100 SQ): MAE 1.3346, R^2 0.6563.
+  * Main 4F Harmonized Model (Model C, 5,284 + 320 SQ): MAE 1.4927, R^2 0.6045
+    on untouched Kaggle test; R^2 0.0201 (MAE 8.9618, pred min 62.88) on SQ
+    holdout, with `<55` (n=5 synthetic) MAE worsening from 10.5551 to 12.3474
+    due to `Hours_Studied` covariate shift (20.0 vs 4.81 hrs/week) and differing
+    linear slopes.
+- UI & Automated Verification: Exposed via the `Additional 4-Feature Model`
+  (`4-FEATURE` badge) toggle on `/predict` (`ExperimentalPredictorPanel.jsx`
+  with `MULTI-DATASET` badge, `Reset`, `Generate Random`, `step={0.1}` sliders,
+  and `Dataset & Validation Note`) and verified with `backend/tests/
+  test_experimental.py` (5 passing tests). Full study: `docs/
+  Dataset_Integration_Report.md`.
+================================================================================

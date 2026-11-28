@@ -70,3 +70,18 @@ export async function predictAcademicRisk(payload) {
 export async function fetchRiskRandomProfile() {
   return request('/risk/random-profile', { method: 'POST' });
 }
+
+export async function fetchExperimentalMetadata() {
+  return request('/experimental/metadata');
+}
+
+export async function predictExperimentalScore(payload) {
+  return request('/experimental/predict', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function fetchExperimentalRandomProfile() {
+  return request('/experimental/random-profile', { method: 'POST' });
+}

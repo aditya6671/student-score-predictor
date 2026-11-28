@@ -1,0 +1,844 @@
+{
+  "dataset_audits": {
+    "kaggle": {
+      "initial_records": 6607,
+      "cleaned_records": 6606,
+      "removed_records": 1,
+      "full_duplicates": 0,
+      "missing_values": {
+        "Hours_Studied": 0,
+        "Attendance": 0,
+        "Previous_Scores": 0,
+        "Sleep_Hours": 0,
+        "Tutoring_Sessions": 0,
+        "Extracurricular_Activities": 0,
+        "Access_to_Resources": 0,
+        "Parental_Involvement": 0,
+        "Exam_Score": 0
+      }
+    },
+    "statistics_quest": {
+      "initial_records": 400,
+      "cleaned_records": 400,
+      "removed_records": 0,
+      "full_duplicates": 0,
+      "duplicate_student_ids": 0,
+      "missing_values": {
+        "student_id": 0,
+        "school_type": 0,
+        "prior_score": 0,
+        "study_hours_week": 0,
+        "attendance_pct": 0,
+        "tutoring": 0,
+        "exam_score": 0
+      },
+      "below_55_count": 27,
+      "below_50_count": 12,
+      "raw_stats": {
+        "prior_score_mean": 69.382,
+        "prior_score_std": 12.62,
+        "study_hours_mean": 4.814,
+        "study_hours_std": 2.611,
+        "attendance_mean": 91.571,
+        "attendance_std": 6.073,
+        "exam_score_min": 39.0,
+        "exam_score_max": 100.0,
+        "exam_score_mean": 70.862,
+        "exam_score_std": 11.141
+      }
+    },
+    "merged_total_records": 7006,
+    "low_score_below_55_counts": {
+      "kaggle_total_below_55": 0,
+      "kaggle_train_below_55": 0,
+      "kaggle_test_below_55": 0,
+      "statistics_quest_total_below_55": 27,
+      "statistics_quest_train_320_below_55": 22,
+      "statistics_quest_train_100_below_55": 7,
+      "statistics_quest_test_below_55": 5
+    }
+  },
+  "models": {
+    "model_a_production_8f": {
+      "model_name": "Model A: Existing 8-Feature Production Baseline",
+      "features": [
+        "Hours_Studied",
+        "Attendance",
+        "Previous_Scores",
+        "Sleep_Hours",
+        "Tutoring_Sessions",
+        "Extracurricular_Activities",
+        "Access_to_Resources",
+        "Parental_Involvement"
+      ],
+      "training_samples": 5284,
+      "training_sources": {
+        "kaggle_student_performance_factors_synthetic": 5284,
+        "statistics_quest_synthetic": 0
+      },
+      "kaggle_test": {
+        "metrics": {
+          "count": 1322,
+          "mae": 0.9097,
+          "mse": 3.2857,
+          "rmse": 1.8127,
+          "r2_score": 0.7515,
+          "actual_min": 55.0,
+          "actual_max": 98.0,
+          "actual_mean": 67.1,
+          "predicted_min": 56.45,
+          "predicted_max": 77.36,
+          "predicted_mean": 67.18
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 0,
+            "mae": null,
+            "rmse": null,
+            "mean_error": null,
+            "reliable": false,
+            "note": "No observations available in this score range"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 297,
+            "mae": 0.9502,
+            "rmse": 1.19,
+            "mean_error": 0.6591,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 999,
+            "mae": 0.7874,
+            "rmse": 0.9966,
+            "mean_error": 0.0391,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 22,
+            "mae": 1.5535,
+            "rmse": 3.693,
+            "mean_error": -1.3129,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 4,
+            "mae": 24.8984,
+            "rmse": 25.6463,
+            "mean_error": -24.8984,
+            "reliable": false,
+            "note": "Small sample size; interpret cautiously"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": 0.0805,
+          "residual_std": 1.8109,
+          "error_min": -31.17,
+          "error_p25": -0.55,
+          "error_median": 0.13,
+          "error_p75": 0.83,
+          "error_max": 4.0,
+          "abs_error_p90": 1.73,
+          "abs_error_p95": 2.14
+        }
+      },
+      "statistics_quest_test": null
+    },
+    "model_b_kaggle_4f": {
+      "model_name": "Model B: Original-Data 4-Feature Baseline",
+      "features": [
+        "Previous_Scores",
+        "Attendance",
+        "Hours_Studied",
+        "has_tutoring"
+      ],
+      "training_samples": 5284,
+      "training_sources": {
+        "kaggle_student_performance_factors_synthetic": 5284,
+        "statistics_quest_synthetic": 0
+      },
+      "cv_r2_mean": 0.569,
+      "cv_r2_std": 0.031,
+      "kaggle_test": {
+        "metrics": {
+          "count": 1322,
+          "mae": 1.3052,
+          "mse": 4.4262,
+          "rmse": 2.1038,
+          "r2_score": 0.6653,
+          "actual_min": 55.0,
+          "actual_max": 98.0,
+          "actual_mean": 67.1,
+          "predicted_min": 58.47,
+          "predicted_max": 77.17,
+          "predicted_mean": 67.22
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 0,
+            "mae": null,
+            "rmse": null,
+            "mean_error": null,
+            "reliable": false,
+            "note": "No observations available in this score range"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 297,
+            "mae": 1.3356,
+            "rmse": 1.6389,
+            "mean_error": 1.1208,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 999,
+            "mae": 1.1787,
+            "rmse": 1.4654,
+            "mean_error": -0.0356,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 22,
+            "mae": 2.5294,
+            "rmse": 4.5652,
+            "mean_error": -2.282,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 4,
+            "mae": 23.9009,
+            "rmse": 24.748,
+            "mean_error": -23.9009,
+            "reliable": false,
+            "note": "Small sample size; interpret cautiously"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": 0.1146,
+          "residual_std": 2.1007,
+          "error_min": -30.24,
+          "error_p25": -0.83,
+          "error_median": 0.27,
+          "error_p75": 1.24,
+          "error_max": 4.88,
+          "abs_error_p90": 2.49,
+          "abs_error_p95": 2.96
+        }
+      },
+      "statistics_quest_test": {
+        "metrics": {
+          "count": 80,
+          "mae": 9.6923,
+          "mse": 146.626,
+          "rmse": 12.1089,
+          "r2_score": -0.2006,
+          "actual_min": 52.0,
+          "actual_max": 97.0,
+          "actual_mean": 70.24,
+          "predicted_min": 60.45,
+          "predicted_max": 68.69,
+          "predicted_mean": 64.4
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 5,
+            "mae": 10.5551,
+            "rmse": 10.6496,
+            "mean_error": 10.5551,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 23,
+            "mae": 4.4133,
+            "rmse": 5.3952,
+            "mean_error": 4.2256,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 22,
+            "mae": 5.3213,
+            "rmse": 6.1481,
+            "mean_error": -5.1307,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 23,
+            "mae": 13.6737,
+            "rmse": 13.9468,
+            "mean_error": -13.6737,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 7,
+            "mae": 27.0764,
+            "rmse": 27.2244,
+            "mean_error": -27.0764,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": -5.8367,
+          "residual_std": 10.6094,
+          "error_min": -32.57,
+          "error_p25": -12.52,
+          "error_median": -5.45,
+          "error_p75": 2.16,
+          "error_max": 12.46,
+          "abs_error_p90": 18.44,
+          "abs_error_p95": 26.1
+        }
+      }
+    },
+    "model_c_augmented_320_4f": {
+      "model_name": "Model C: Synthetic-Augmented 4-Feature Linear Regression (320 SQ)",
+      "features": [
+        "Previous_Scores",
+        "Attendance",
+        "Hours_Studied",
+        "has_tutoring"
+      ],
+      "training_samples": 5604,
+      "training_sources": {
+        "kaggle_student_performance_factors_synthetic": 5284,
+        "statistics_quest_synthetic": 320
+      },
+      "cv_r2_mean": 0.3777,
+      "cv_r2_std": 0.0283,
+      "kaggle_test": {
+        "metrics": {
+          "count": 1322,
+          "mae": 1.4927,
+          "mse": 5.2302,
+          "rmse": 2.287,
+          "r2_score": 0.6045,
+          "actual_min": 55.0,
+          "actual_max": 98.0,
+          "actual_mean": 67.1,
+          "predicted_min": 59.4,
+          "predicted_max": 76.29,
+          "predicted_mean": 67.48
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 0,
+            "mae": null,
+            "rmse": null,
+            "mean_error": null,
+            "reliable": false,
+            "note": "No observations available in this score range"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 297,
+            "mae": 1.5992,
+            "rmse": 1.994,
+            "mean_error": 1.4504,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 999,
+            "mae": 1.3406,
+            "rmse": 1.6609,
+            "mean_error": 0.2217,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 22,
+            "mae": 2.8967,
+            "rmse": 4.9759,
+            "mean_error": -2.7793,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 4,
+            "mae": 23.8568,
+            "rmse": 24.6628,
+            "mean_error": -23.8568,
+            "reliable": false,
+            "note": "Small sample size; interpret cautiously"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": 0.3749,
+          "residual_std": 2.256,
+          "error_min": -29.46,
+          "error_p25": -0.71,
+          "error_median": 0.49,
+          "error_p75": 1.63,
+          "error_max": 5.6,
+          "abs_error_p90": 2.87,
+          "abs_error_p95": 3.46
+        }
+      },
+      "statistics_quest_test": {
+        "metrics": {
+          "count": 80,
+          "mae": 8.9618,
+          "mse": 119.6791,
+          "rmse": 10.9398,
+          "r2_score": 0.0201,
+          "actual_min": 52.0,
+          "actual_max": 97.0,
+          "actual_mean": 70.24,
+          "predicted_min": 62.88,
+          "predicted_max": 70.67,
+          "predicted_mean": 66.76
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 5,
+            "mae": 12.3474,
+            "rmse": 12.4388,
+            "mean_error": 12.3474,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 23,
+            "mae": 6.3456,
+            "rmse": 7.1855,
+            "mean_error": 6.3456,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 22,
+            "mae": 3.8074,
+            "rmse": 4.3313,
+            "mean_error": -2.7353,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 23,
+            "mae": 11.1288,
+            "rmse": 11.4908,
+            "mean_error": -11.1288,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 7,
+            "mae": 24.2184,
+            "rmse": 24.3885,
+            "mean_error": -24.2184,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": -3.4748,
+          "residual_std": 10.3733,
+          "error_min": -29.48,
+          "error_p25": -9.99,
+          "error_median": -3.1,
+          "error_p75": 4.39,
+          "error_max": 14.31,
+          "abs_error_p90": 15.83,
+          "abs_error_p95": 22.87
+        }
+      }
+    },
+    "model_d_augmented_100_4f": {
+      "model_name": "Model D: 100-Record Augmentation Ablation (100 SQ)",
+      "features": [
+        "Previous_Scores",
+        "Attendance",
+        "Hours_Studied",
+        "has_tutoring"
+      ],
+      "training_samples": 5384,
+      "training_sources": {
+        "kaggle_student_performance_factors_synthetic": 5284,
+        "statistics_quest_synthetic": 100
+      },
+      "cv_r2_mean": 0.4973,
+      "cv_r2_std": 0.0579,
+      "kaggle_test": {
+        "metrics": {
+          "count": 1322,
+          "mae": 1.3346,
+          "mse": 4.5451,
+          "rmse": 2.1319,
+          "r2_score": 0.6563,
+          "actual_min": 55.0,
+          "actual_max": 98.0,
+          "actual_mean": 67.1,
+          "predicted_min": 58.88,
+          "predicted_max": 76.8,
+          "predicted_mean": 67.31
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 0,
+            "mae": null,
+            "rmse": null,
+            "mean_error": null,
+            "reliable": false,
+            "note": "No observations available in this score range"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 297,
+            "mae": 1.4007,
+            "rmse": 1.7345,
+            "mean_error": 1.2556,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 999,
+            "mae": 1.1957,
+            "rmse": 1.4804,
+            "mean_error": 0.0513,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 22,
+            "mae": 2.6496,
+            "rmse": 4.6924,
+            "mean_error": -2.485,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 4,
+            "mae": 23.8796,
+            "rmse": 24.7043,
+            "mean_error": -23.8796,
+            "reliable": false,
+            "note": "Small sample size; interpret cautiously"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": 0.2072,
+          "residual_std": 2.1218,
+          "error_min": -30.02,
+          "error_p25": -0.78,
+          "error_median": 0.33,
+          "error_p75": 1.34,
+          "error_max": 5.02,
+          "abs_error_p90": 2.56,
+          "abs_error_p95": 3.0
+        }
+      },
+      "statistics_quest_test": {
+        "metrics": {
+          "count": 80,
+          "mae": 9.4156,
+          "mse": 136.0985,
+          "rmse": 11.6661,
+          "r2_score": -0.1144,
+          "actual_min": 52.0,
+          "actual_max": 97.0,
+          "actual_mean": 70.24,
+          "predicted_min": 61.34,
+          "predicted_max": 69.32,
+          "predicted_mean": 65.25
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 5,
+            "mae": 11.2451,
+            "rmse": 11.3378,
+            "mean_error": 11.2451,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 23,
+            "mae": 5.1087,
+            "rmse": 6.0278,
+            "mean_error": 5.0075,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 22,
+            "mae": 4.677,
+            "rmse": 5.431,
+            "mean_error": -4.2624,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 23,
+            "mae": 12.7771,
+            "rmse": 13.0753,
+            "mean_error": -12.7771,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 7,
+            "mae": 26.108,
+            "rmse": 26.2634,
+            "mean_error": -26.108,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": -4.9875,
+          "residual_std": 10.5462,
+          "error_min": -31.54,
+          "error_p25": -11.5,
+          "error_median": -4.49,
+          "error_p75": 3.07,
+          "error_max": 13.16,
+          "abs_error_p90": 17.33,
+          "abs_error_p95": 25.03
+        }
+      }
+    },
+    "ablation_augmented_320_3f_no_tutoring": {
+      "model_name": "Tutoring Ablation: 3-Feature Augmented Linear Regression (320 SQ, No Tutoring)",
+      "features": [
+        "Previous_Scores",
+        "Attendance",
+        "Hours_Studied"
+      ],
+      "training_samples": 5604,
+      "training_sources": {
+        "kaggle_student_performance_factors_synthetic": 5284,
+        "statistics_quest_synthetic": 320
+      },
+      "cv_r2_mean": 0.3777,
+      "cv_r2_std": 0.0285,
+      "kaggle_test": {
+        "metrics": {
+          "count": 1322,
+          "mae": 1.497,
+          "mse": 5.2478,
+          "rmse": 2.2908,
+          "r2_score": 0.6032,
+          "actual_min": 55.0,
+          "actual_max": 98.0,
+          "actual_mean": 67.1,
+          "predicted_min": 59.37,
+          "predicted_max": 76.28,
+          "predicted_mean": 67.47
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 0,
+            "mae": null,
+            "rmse": null,
+            "mean_error": null,
+            "reliable": false,
+            "note": "No observations available in this score range"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 297,
+            "mae": 1.6023,
+            "rmse": 1.9991,
+            "mean_error": 1.4499,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 999,
+            "mae": 1.3452,
+            "rmse": 1.6657,
+            "mean_error": 0.2175,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 22,
+            "mae": 2.9042,
+            "rmse": 4.9832,
+            "mean_error": -2.788,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 4,
+            "mae": 23.8553,
+            "rmse": 24.6604,
+            "mean_error": -23.8553,
+            "reliable": false,
+            "note": "Small sample size; interpret cautiously"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": 0.3716,
+          "residual_std": 2.2605,
+          "error_min": -29.49,
+          "error_p25": -0.7,
+          "error_median": 0.5,
+          "error_p75": 1.63,
+          "error_max": 5.67,
+          "abs_error_p90": 2.88,
+          "abs_error_p95": 3.45
+        }
+      },
+      "statistics_quest_test": {
+        "metrics": {
+          "count": 80,
+          "mae": 8.9421,
+          "mse": 119.2354,
+          "rmse": 10.9195,
+          "r2_score": 0.0237,
+          "actual_min": 52.0,
+          "actual_max": 97.0,
+          "actual_mean": 70.24,
+          "predicted_min": 62.93,
+          "predicted_max": 70.63,
+          "predicted_mean": 66.79
+        },
+        "score_bands": {
+          "below_55": {
+            "label": "Below 55",
+            "count": 5,
+            "mae": 12.3315,
+            "rmse": 12.4236,
+            "mean_error": 12.3315,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "55_to_64": {
+            "label": "55-64",
+            "count": 23,
+            "mae": 6.3547,
+            "rmse": 7.1937,
+            "mean_error": 6.3547,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "65_to_74": {
+            "label": "65-74",
+            "count": 22,
+            "mae": 3.7805,
+            "rmse": 4.3029,
+            "mean_error": -2.6996,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "75_to_84": {
+            "label": "75-84",
+            "count": 23,
+            "mae": 11.093,
+            "rmse": 11.4585,
+            "mean_error": -11.093,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          },
+          "85_to_100": {
+            "label": "85-100",
+            "count": 7,
+            "mae": 24.1773,
+            "rmse": 24.3478,
+            "mean_error": -24.1773,
+            "reliable": true,
+            "note": "Sufficient sample count"
+          }
+        },
+        "diagnostics": {
+          "mean_prediction_error": -3.4494,
+          "residual_std": 10.3603,
+          "error_min": -29.42,
+          "error_p25": -10.0,
+          "error_median": -3.09,
+          "error_p75": 4.38,
+          "error_max": 14.27,
+          "abs_error_p90": 15.86,
+          "abs_error_p95": 22.81
+        }
+      }
+    }
+  },
+  "comparisons_vs_model_b": {
+    "on_untouched_kaggle_test": {
+      "model_c_320_sq": {
+        "mae_delta": 0.1875,
+        "mse_delta": 0.804,
+        "rmse_delta": 0.1832,
+        "r2_delta": -0.0608
+      },
+      "model_d_100_sq": {
+        "mae_delta": 0.0294,
+        "mse_delta": 0.1189,
+        "rmse_delta": 0.0281,
+        "r2_delta": -0.009
+      },
+      "ablation_3f_no_tutoring": {
+        "mae_delta": 0.1918,
+        "mse_delta": 0.8216,
+        "rmse_delta": 0.187,
+        "r2_delta": -0.0621
+      }
+    },
+    "on_statistics_quest_test": {
+      "model_c_320_sq": {
+        "mae_delta": -0.7305,
+        "mse_delta": -26.9469,
+        "rmse_delta": -1.1691,
+        "r2_delta": 0.2207
+      },
+      "model_d_100_sq": {
+        "mae_delta": -0.2767,
+        "mse_delta": -10.5275,
+        "rmse_delta": -0.4428,
+        "r2_delta": 0.0862
+      },
+      "ablation_3f_no_tutoring": {
+        "mae_delta": -0.7502,
+        "mse_delta": -27.3906,
+        "rmse_delta": -1.1894,
+        "r2_delta": 0.2243
+      }
+    }
+  }
+}

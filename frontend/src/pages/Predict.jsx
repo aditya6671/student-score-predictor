@@ -1,15 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Shuffle } from 'lucide-react';
+import { Shuffle, Layers, ShieldCheck } from 'lucide-react';
 import { fetchMetadata, predictScore, fetchRandomProfile } from '../api/client';
 import SliderInput from '../components/SliderInput';
 import ScoreGauge from '../components/ScoreGauge';
 import FactorChart from '../components/FactorChart';
 import WhatIfInsights from '../components/WhatIfInsights';
+import ExperimentalPredictorPanel from '../components/ExperimentalPredictorPanel';
 import LoadingState from '../components/LoadingState';
 import ErrorState from '../components/ErrorState';
 
 export default function Predict() {
+  const [predictorMode, setPredictorMode] = useState('production');
   const [formData, setFormData] = useState(null);
   const [metadata, setMetadata] = useState(null);
   const [predictionResult, setPredictionResult] = useState(null);
@@ -168,7 +170,53 @@ export default function Predict() {
         </div>
       </div>
 
-      <div className="grid-3">
+      <div style={{
+        marginBottom: '20px',
+        padding: '12px 16px',
+        backgroundColor: 'var(--color-surface)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 'var(--radius-card)',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '12px'
+      }}>
+        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--color-main-text)' }}>
+          Prediction Pipeline Selection
+        </span>
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }} role="group" aria-label="Prediction Model Selection">
+          <button
+            type="button"
+            onClick={() => setPredictorMode('production')}
+            className={`btn ${predictorMode === 'production' ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ padding: '7px 14px', fontSize: '12px' }}
+          >
+            <ShieldCheck size={14} />
+            <span>Standard 8-Feature Model</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPredictorMode('experimental')}
+            className={`btn ${predictorMode === 'experimental' ? 'btn-primary' : 'btn-secondary'}`}
+            style={{ padding: '7px 14px', fontSize: '12px' }}
+          >
+            <Layers size={14} />
+            <span>Additional 4-Feature Model</span>
+            <span
+              className="badge badge-neutral"
+              style={{ fontSize: '10px', padding: '1px 6px', fontWeight: 700 }}
+            >
+              4-FEATURE
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {predictorMode === 'experimental' ? (
+        <ExperimentalPredictorPanel />
+      ) : (
+        <div className="grid-3">
         <div className="card">
           <div style={{ marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
@@ -417,6 +465,7 @@ export default function Predict() {
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }

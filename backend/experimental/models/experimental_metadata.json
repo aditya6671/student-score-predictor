@@ -1,0 +1,264 @@
+{
+  "model_name": "Synthetic-Augmented 4-Feature Linear Regression",
+  "model_version": "1.0",
+  "model_type": "Multiple Linear Regression (Experimental)",
+  "experimental": true,
+  "features": [
+    "Previous_Scores",
+    "Attendance",
+    "Hours_Studied",
+    "has_tutoring"
+  ],
+  "target_variable": "Exam_Score",
+  "dataset_sources": [
+    "kaggle_student_performance_factors_synthetic",
+    "statistics_quest_synthetic"
+  ],
+  "provenance_and_caveats": {
+    "kaggle_source": "Student Performance Factors (Kaggle), 6,606 cleaned records (row with Exam_Score=101 excluded).",
+    "statistics_quest_source": "Statistics Quest Student Exam Scores (CC0-1.0, deterministic synthetic seed 20241022), 400 fictional grade-11 mathematics records.",
+    "synthetic_caveat": "Both datasets reflect synthetic or non-institutional patterns. Performance on Statistics Quest holdout data does not validate real-world student accuracy, and real-world low-score (<55) performance remains unverified."
+  },
+  "training_records_total": 5604,
+  "training_counts_by_source": {
+    "kaggle_student_performance_factors_synthetic": 5284,
+    "statistics_quest_synthetic": 320
+  },
+  "testing_counts_by_source": {
+    "kaggle_student_performance_factors_synthetic": 1322,
+    "statistics_quest_synthetic": 80
+  },
+  "low_score_below_55_counts": {
+    "kaggle_total_below_55": 0,
+    "kaggle_train_below_55": 0,
+    "kaggle_test_below_55": 0,
+    "statistics_quest_total_below_55": 27,
+    "statistics_quest_train_320_below_55": 22,
+    "statistics_quest_train_100_below_55": 7,
+    "statistics_quest_test_below_55": 5
+  },
+  "training_random_seeds": {
+    "kaggle_split_seed": 42,
+    "statistics_quest_split_seed": 42,
+    "sq_100_sample_seed": 42,
+    "kfold_cv_seed": 42
+  },
+  "split_configuration": {
+    "kaggle_split": "80:20 random split matching exact production baseline (5,284 train / 1,322 test)",
+    "statistics_quest_split": "80:20 stratified by (Exam_Score < 55) (320 train / 80 test)",
+    "sq_100_ablation_subset": "100 records stratified from 320 SQ training records without replacement"
+  },
+  "feature_mapping_details": {
+    "Previous_Scores": "Direct 0-100 mapping (Kaggle Previous_Scores <- SQ prior_score). Context differs: general exam vs grade-11 math.",
+    "Attendance": "Direct 0-100% mapping (Kaggle Attendance <- SQ attendance_pct).",
+    "Hours_Studied": "Direct weekly hours mapping (Kaggle Hours_Studied <- SQ study_hours_week). Covariate shift: Kaggle mean ~20.0 hrs/wk vs SQ single-subject math mean ~4.81 hrs/wk.",
+    "has_tutoring": "Lossy binary coarsening: Kaggle (Tutoring_Sessions > 0 -> 1 else 0), SQ (tutoring == True -> 1 else 0). Preserves zero fabrication of session counts.",
+    "excluded_features": [
+      "Sleep_Hours",
+      "Extracurricular_Activities",
+      "Access_to_Resources",
+      "Parental_Involvement"
+    ]
+  },
+  "training_date": "2026-11-28T09:25:30.106438+00:00",
+  "intercept": 67.4103,
+  "coefficients": {
+    "Previous_Scores": 0.9281,
+    "Attendance": 2.6003,
+    "Hours_Studied": 1.3155,
+    "has_tutoring": 0.0906
+  },
+  "scaler_params": {
+    "mean": [
+      74.730371,
+      80.643112,
+      19.150517
+    ],
+    "scale": [
+      14.306086,
+      11.598915,
+      6.794003
+    ]
+  },
+  "feature_ranges": {
+    "Previous_Scores": {
+      "min": 29.0,
+      "max": 100.0,
+      "mean": 74.73,
+      "median": 74.0,
+      "std": 14.31
+    },
+    "Attendance": {
+      "min": 60.0,
+      "max": 100.0,
+      "mean": 80.64,
+      "median": 81.0,
+      "std": 11.6
+    },
+    "Hours_Studied": {
+      "min": 0.5,
+      "max": 44.0,
+      "mean": 19.15,
+      "median": 20.0,
+      "std": 6.79
+    },
+    "has_tutoring": {
+      "options": [
+        0,
+        1
+      ]
+    }
+  },
+  "input_defaults": {
+    "Previous_Scores": 74.0,
+    "Attendance": 81.0,
+    "Hours_Studied": 20.0,
+    "has_tutoring": 1
+  },
+  "score_range_evaluated": {
+    "kaggle_test": [
+      55.0,
+      98.0
+    ],
+    "statistics_quest_test": [
+      52.0,
+      97.0
+    ]
+  },
+  "predictions_clipped_for_api_display": true,
+  "clip_range": [
+    0.0,
+    100.0
+  ],
+  "evaluation_metrics": {
+    "kaggle_holdout": {
+      "count": 1322,
+      "mae": 1.4927,
+      "mse": 5.2302,
+      "rmse": 2.287,
+      "r2_score": 0.6045,
+      "actual_min": 55.0,
+      "actual_max": 98.0,
+      "actual_mean": 67.1,
+      "predicted_min": 59.4,
+      "predicted_max": 76.29,
+      "predicted_mean": 67.48
+    },
+    "statistics_quest_holdout": {
+      "count": 80,
+      "mae": 8.9618,
+      "mse": 119.6791,
+      "rmse": 10.9398,
+      "r2_score": 0.0201,
+      "actual_min": 52.0,
+      "actual_max": 97.0,
+      "actual_mean": 70.24,
+      "predicted_min": 62.88,
+      "predicted_max": 70.67,
+      "predicted_mean": 66.76
+    },
+    "cv_r2_mean": 0.3777,
+    "cv_r2_std": 0.0283,
+    "kaggle_score_bands": {
+      "below_55": {
+        "label": "Below 55",
+        "count": 0,
+        "mae": null,
+        "rmse": null,
+        "mean_error": null,
+        "reliable": false,
+        "note": "No observations available in this score range"
+      },
+      "55_to_64": {
+        "label": "55-64",
+        "count": 297,
+        "mae": 1.5992,
+        "rmse": 1.994,
+        "mean_error": 1.4504,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "65_to_74": {
+        "label": "65-74",
+        "count": 999,
+        "mae": 1.3406,
+        "rmse": 1.6609,
+        "mean_error": 0.2217,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "75_to_84": {
+        "label": "75-84",
+        "count": 22,
+        "mae": 2.8967,
+        "rmse": 4.9759,
+        "mean_error": -2.7793,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "85_to_100": {
+        "label": "85-100",
+        "count": 4,
+        "mae": 23.8568,
+        "rmse": 24.6628,
+        "mean_error": -23.8568,
+        "reliable": false,
+        "note": "Small sample size; interpret cautiously"
+      }
+    },
+    "statistics_quest_score_bands": {
+      "below_55": {
+        "label": "Below 55",
+        "count": 5,
+        "mae": 12.3474,
+        "rmse": 12.4388,
+        "mean_error": 12.3474,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "55_to_64": {
+        "label": "55-64",
+        "count": 23,
+        "mae": 6.3456,
+        "rmse": 7.1855,
+        "mean_error": 6.3456,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "65_to_74": {
+        "label": "65-74",
+        "count": 22,
+        "mae": 3.8074,
+        "rmse": 4.3313,
+        "mean_error": -2.7353,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "75_to_84": {
+        "label": "75-84",
+        "count": 23,
+        "mae": 11.1288,
+        "rmse": 11.4908,
+        "mean_error": -11.1288,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      },
+      "85_to_100": {
+        "label": "85-100",
+        "count": 7,
+        "mae": 24.2184,
+        "rmse": 24.3885,
+        "mean_error": -24.2184,
+        "reliable": true,
+        "note": "Sufficient sample count"
+      }
+    }
+  },
+  "limitations": [
+    "Experimental model is trained on a blend of synthetic/non-real datasets and is NOT a validated replacement for the production 8-feature model.",
+    "Zero original Kaggle records fall below 55, so all <55 evaluations reflect only 5 held-out synthetic Statistics Quest records.",
+    "Covariate shift exists between Kaggle Hours_Studied (mean ~20.0 hrs/wk) and Statistics Quest study_hours_week (mean ~4.81 hrs/wk).",
+    "Binary coarsening into has_tutoring discards monthly tutoring frequency (1 to 8 sessions) available in the original Kaggle dataset.",
+    "All 4 lifestyle/resource features (Sleep_Hours, Extracurricular_Activities, Access_to_Resources, Parental_Involvement) are omitted."
+  ]
+}

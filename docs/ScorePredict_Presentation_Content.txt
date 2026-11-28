@@ -1,0 +1,410 @@
+================================================================================
+SCORE PREDICT — 12-SLIDE PRESENTATION CONTENT NOTES (TEXT ONLY)
+================================================================================
+
+Use this text guide directly to build your 12-slide PowerPoint presentation.
+All figures, equations, file names, and evaluation metrics come directly from
+the verified ScorePredict codebase.
+
+--------------------------------------------------------------------------------
+SLIDE 1: TITLE SLIDE
+--------------------------------------------------------------------------------
+Suggested Title:
+ScorePredict: Dual-Module Student Performance Score Predictor & Academic Risk
+Assessment System
+
+Important Points to Include:
+- Main Project Title & Subtitle (Academic ML Engineering Project)
+- Presented By: [Your Name / Roll Number / Branch: B.Tech CSE]
+- Guided By: [Faculty Guide Name / Department]
+- Institution & Academic Year: [College Name / 2026]
+- Repository Reference: github.com/aiyaniqbal/student-score-predictor
+- Tech Highlights Strip: Python | Scikit-learn | FastAPI | React
+
+Actual Project Details & Technical Information:
+- Two independent ML modules: Multiple Linear Regression (Module 1) and
+  Class-Weighted Logistic Regression (Module 2) integrated inside one web app.
+
+Relevant Figures / Metrics:
+- Visual suggestion: Clean academic title slide (matching ScorePredict purple
+  accent #5B3FD6) showing project name and dual-module tagline.
+
+What to Say While Presenting:
+Introduce yourself, greet the panel, state the full project title, and briefly
+highlight that ScorePredict combines two independent ML models inside a full-
+stack FastAPI and React web dashboard to both estimate exam scores and screen
+early academic risk.
+
+--------------------------------------------------------------------------------
+SLIDE 2: INTRODUCTION
+--------------------------------------------------------------------------------
+Suggested Title:
+Introduction: Why Explainable Academic Analytics Matters
+
+Important Points to Include:
+- Academic outcomes depend on interconnected habits: attendance, study hours,
+  tutoring, educational resources, prior scores, and family support.
+- Traditional reviews happen AFTER mid-term or final marks are released.
+- Need for a transparent, interactive, glass-box predictive system rather than
+  black-box guesses.
+- Overview of ScorePredict's Dual Architecture:
+  * Module 1: Exam Score Estimation (0–100 scale, 8 features).
+  * Module 2: Early Academic Risk Screening (At Risk vs Likely to Pass).
+
+Actual Project Details & Technical Information:
+- Real-time score calculation + exact mathematical factor contributions + live
+  What-If exploration (/predict) alongside non-judgmental support actions
+  (/risk-assessment) and analytics (/insights).
+
+Relevant Figures / Metrics:
+- 2 core public datasets (6,606 Kaggle rows + 395 UCI Math rows) + 400
+  Statistics Quest synthetic rows isolated inside the 4-Feature pipeline.
+- 12 FastAPI REST endpoints consumed by a 5-page React application.
+
+What to Say While Presenting:
+Explain how students and mentors usually realize trouble only after results
+drop, and introduce ScorePredict as a real-time exploratory and screening tool
+that makes predictive ML transparent instead of acting as a black box.
+
+--------------------------------------------------------------------------------
+SLIDE 3: PROBLEM STATEMENT
+--------------------------------------------------------------------------------
+Suggested Title:
+Problem Statement & Key Research Gap
+
+Important Points to Include:
+- Core Challenge 1: Lack of early, actionable, data-driven tools connecting
+  daily study/lifestyle behaviors to measurable score shifts.
+- Core Challenge 2 (Critical Data Finding!): Primary score dataset
+  (StudentPerformanceFactors.csv) contains ZERO failing students below 55 marks
+  (min = 55, mean = 67.23, std = 3.87).
+- Flaw in Naive Single-Model Approach: Training only Linear Regression on high-
+  scoring data cannot detect genuinely failing students, and naively merging
+  external fail-heavy datasets corrupts features and populations.
+- Problem Statement Summary: Design an explainable full-stack ML system with
+  separate validated models for (a) continuous score estimation and (b) pre-
+  examination failure risk screening.
+
+Actual Project Details & Technical Information:
+- Five-feature baseline model initially underperformed (R^2 = 0.6584, max
+  theoretical ceiling = 79.61) because tutoring and support variables were
+  omitted, and DS1 had 0 rows < 55 out of 6,606 cleaned records.
+
+Relevant Figures / Metrics:
+- DS1 Score Distribution: 0 records < 50; 0 records < 55; mean 67.23 +/- 3.87;
+  only 42 records (0.64%) > 80.
+- DS2 Failure Prevalence: 130 / 395 (32.91%) fail (G3 < 10).
+
+What to Say While Presenting:
+Highlight this slide as a major differentiator! Explain that instead of
+pretending one dataset solved everything, we discovered DS1 had no failing
+scores, upgraded regression to 8 features, and kept a second UCI dataset strictly
+separate for risk screening.
+
+--------------------------------------------------------------------------------
+SLIDE 4: OBJECTIVES
+--------------------------------------------------------------------------------
+Suggested Title:
+Project Objectives
+
+Important Points to Include:
+1. Acquire and validate two distinct educational datasets while preventing cross-
+   dataset contamination and data leakage.
+2. Build reproducible Scikit-learn preprocessing Pipelines (StandardScaler +
+   OneHotEncoder with drop='first') fit strictly on training splits.
+3. Upgrade regression from 5 to 8 features and empirically quantify gains.
+4. Decompose predicted scores mathematically (Baseline + Sum of Contributions)
+   and compute genuine What-If scenarios via model inference.
+5. Implement early academic risk screening (excluding interim grades G1 & G2)
+   tuned for high Recall using balanced class weights and calibrated threshold.
+6. Integrate both pipelines cleanly via FastAPI, Pydantic, and React UI.
+
+Actual Project Details & Technical Information:
+- Leakage prevention implemented inside `backend/ml/train.py` and
+  `backend/risk_model/train.py`: all ranges/medians/modes saved in JSON metadata
+  are derived strictly from X_train.
+
+Relevant Figures / Metrics:
+- Module 1 Target: Improve R^2 above baseline (0.6584 -> 0.7515) & drop MAE
+  below 1.0 mark (0.9097).
+- Module 2 Target: Prioritize Recall for at-risk detection (> 70% vs 0% Dummy).
+
+What to Say While Presenting:
+Walk briskly through the 6 engineering objectives, emphasizing our dual emphasis
+on technical ML rigor (leakage prevention, baseline proof) and user transparency.
+
+--------------------------------------------------------------------------------
+SLIDE 5: TECHNOLOGY STACK
+--------------------------------------------------------------------------------
+Suggested Title:
+System Technology Stack & Architecture
+
+Important Points to Include:
+- Machine Learning & Data: Python 3.10+, Scikit-learn (>=1.4.0), Pandas
+  (>=2.2.0), NumPy (>=1.26.0), Joblib (>=1.3.0).
+- Backend Web API: FastAPI (>=0.110.0), Uvicorn (>=0.28.0), Pydantic (>=2.6.0).
+- Frontend UI & Charts: React 18 (^18.3.1), React Router DOM (^6.28.0),
+  Vite (^6.0.1), Recharts (^2.13.3), Lucide React (^1.16.0), Custom CSS.
+- Automation & Version Control: Windows Launcher (`run.bat`), Git & GitHub.
+
+Actual Project Details & Technical Information:
+- Architecture Diagram Flow (draw boxes left to right on slide):
+  [CSV Datasets] -> [ML Pipelines (.pkl + .json)] -> [FastAPI + Pydantic] ->
+  [HTTP/JSON + CORS] -> [React + Vite UI (Ports 8000 & 5173)].
+
+Relevant Figures / Metrics:
+- 7 core Python packages (`backend/requirements.txt`); 5 runtime npm packages
+  (`frontend/package.json`); 12 REST endpoints mounted on `/` and `/api`.
+
+What to Say While Presenting:
+Briefly state why each tool was picked: Scikit-learn + Joblib for reproducible
+serialized pipelines, FastAPI + Pydantic for validated APIs, and React + Vite +
+Recharts for responsive real-time visualization.
+
+--------------------------------------------------------------------------------
+SLIDE 6: DATASET DESCRIPTION
+--------------------------------------------------------------------------------
+Suggested Title:
+Dual Dataset Specifications & Preprocessing
+
+Important Points to Include:
+Two Strictly Independent Datasets (Never Merged):
+- Dataset 1 (Score Prediction): Kaggle Student Performance Factors (Lai Nguyen).
+  * Raw: 6,607 rows, 20 cols -> Cleaned: 6,606 rows (1 outlier pruned: score 101).
+  * 0 missing values across all 8 selected features + Exam_Score; 0 duplicates.
+  * 8 Features: Hours_Studied, Attendance, Previous_Scores, Sleep_Hours,
+    Tutoring_Sessions (numerical) + Extracurricular_Activities,
+    Access_to_Resources, Parental_Involvement (categorical).
+  * Split: 5,284 Train (80%) / 1,322 Test (20%).
+
+- Dataset 2 (Risk Screening): UCI Mathematics (`student-mat.csv`, Cortez 2008).
+  * Raw/Clean: 395 rows, 33 cols (`sep=';'`), 0 removed.
+  * Binary Target from G3 (0–20): At Risk (G3 < 10) = 130 (32.91%); Pass = 265.
+  * 10 Pre-Exam Features: age, studytime, failures, absences, schoolsup, famsup,
+    paid, activities, higher, internet. (G1 & G2 excluded!)
+  * Split: 316 Train (80%) / 79 Test (20%, stratified).
+
+Actual Project Details & Technical Information:
+- StandardScaler normalizes numerical columns; OneHotEncoder(drop='first')
+  encodes categorical columns with fixed order (`No`, `Low`, `no` dropped).
+
+Relevant Figures / Metrics:
+- DS1 Exam_Score: Min 55, Max 100, Mean 67.23, Std 3.87 (99.98% clean rows).
+- DS2 G3: Min 0, Max 20, Mean 10.42, Std 4.58 (32.91% failure prevalence).
+
+What to Say While Presenting:
+Put a two-column comparison table on the slide contrasting DS1 vs DS2, and point
+out cleanly that keeping them separate prevents synthetic imputation and domain
+mismatch, while excluding G1/G2 makes Module 2 genuinely early-warning.
+
+--------------------------------------------------------------------------------
+SLIDE 7: METHODOLOGY / WORKFLOW
+--------------------------------------------------------------------------------
+Suggested Title:
+End-to-End Machine Learning Engineering Workflow
+
+Important Points to Include:
+1. Data Ingestion & Validation (`preprocess.py`): Range checks, outlier removal,
+   null/duplicate audits, binary risk target creation.
+2. Stratified / Random Train-Test Split (80:20, `random_state=42`).
+3. Pipeline Preprocessing (`ColumnTransformer`): Scaling & one-hot encoding fit
+   ONLY on X_train (zero data leakage).
+4. Model Training & Cross-Validation (`train.py`): OLS + 5-fold KFold (M1);
+   Balanced Logistic Regression + Dummy Baseline + 5-fold StratifiedKFold (M2).
+5. Serialization: Export `.pkl` pipelines + `.json` training metadata.
+6. Inference & Explainability (`predictor.py`): Grouped contributions, 8
+   What-If calls, probability thresholding (`0.45`), tailored support actions.
+7. Web Delivery: FastAPI REST API + React UI + one-click `run.bat`.
+
+Actual Project Details & Technical Information:
+- Frontend defaults (slider medians/modes and min/max boundaries) are exported
+  directly from `X_train` into `model_metadata.json` and `risk_metadata.json`.
+
+Relevant Figures / Metrics:
+- 7 pipeline stages from raw CSV to browser output with 250ms API debounce.
+
+What to Say While Presenting:
+Walk top-to-bottom or left-to-right through the workflow diagram, stressing how
+wrapping `ColumnTransformer` and the estimator inside a single `Pipeline` ensures
+training and production inference transform inputs identically.
+
+--------------------------------------------------------------------------------
+SLIDE 8: ALGORITHM EXPLANATION
+--------------------------------------------------------------------------------
+Suggested Title:
+Mathematical Formulations: Linear & Logistic Regression
+
+Important Points to Include:
+Module 1: Multiple Linear Regression (OLS)
+- Goal: Minimize Residual Sum of Squares to predict continuous Exam_Score.
+- Equation: `y_hat = 64.6322 + sum(beta_j * z_j) + sum(beta_k * dummy_k)`
+  where `z_j = (x_j - mean_j) / std_j`.
+- Top Standardized Weights: Attendance (+2.2908), Resources High (+2.1027),
+  Parental High (+2.0410), Hours_Studied (+1.7417).
+
+Module 2: Class-Weighted Logistic Regression
+- Goal: Output probability `P(At Risk | x)` bounded in (0, 1) via Sigmoid:
+  `P = 1 / (1 + e^(-z))` where `z = 0.0746 + sum(w_i * x_i)`.
+- `class_weight='balanced'` compensates for 32.9% minority risk class.
+- Decision Rule: Flag At Risk if `P >= 0.45` (prioritizing sensitivity).
+- Odds Ratio Interpretation: `OR = e^(w_i)` -> Past failures OR = 1.87x;
+  Wants Higher Education OR = 0.59x.
+
+Actual Project Details & Technical Information:
+- Notice Sleep_Hours weight (-0.0131) shows near-zero correlation, and
+  schoolsup_yes OR (2.32x) reflects selection bias (struggling students receive
+  school remedial help).
+
+Relevant Figures / Metrics:
+- M1 Intercept = 64.6322 (10 encoded parameters); M2 Intercept = 0.0746,
+  Threshold = 0.45.
+
+What to Say While Presenting:
+Keep equations clear and explain them visually: "Linear Regression draws a
+multi-dimensional hyperplane adding each factor's mark contribution, whereas
+Logistic Regression squashes a linear logit through an S-curve to get a 0–100%
+risk probability tested against a 45% alert threshold."
+
+--------------------------------------------------------------------------------
+SLIDE 9: IMPLEMENTATION
+--------------------------------------------------------------------------------
+Suggested Title:
+Full-Stack System Implementation Highlights
+
+Important Points to Include:
+- Modular Backend (`backend/`):
+  * Separate ML packages (`backend/ml/`, `backend/risk_model/`,
+    `backend/experimental/`) + unified API (`backend/app/main.py`,
+    `routes.py`, `schemas.py`, `predictor.py`).
+  * 12 REST endpoints validated with 21 Pydantic schemas (`ge`/`le`/`Literal`).
+- Interactive React Frontend (`frontend/src/`):
+  * Home Page (`/`): Hero overview & live KPI StatCards.
+  * Predict Dashboard (`/predict`): Pipeline switcher (`Standard 8-Feature
+    Model` vs `Additional 4-Feature Model` [`4-FEATURE` badge]), purple-fill
+    sliders initialized to training medians (`0.1` step on 4F Attendance &
+    Hours_Studied), Reset & Generate Random across both pipelines (never leaks
+    `Exam_Score`), ScoreGauge, FactorChart, and 8 What-If cards.
+  * Risk Assessment (`/risk-assessment`): 10 UCI controls, Random UCI sampler,
+    Risk Meter vs 45% threshold, non-judgmental headlines, disclaimer, and
+    actionable recommendations.
+  * Insights (`/insights`) & About (`/about`): Recharts EDA plots, 5-vs-8 table,
+    Confusion Matrices, Odds Ratios, wrapped in ErrorBoundary.
+- One-Click Launcher (`run.bat`) & Pytest Suite (`backend/tests/test_experimental.py`).
+
+Actual Project Details & Technical Information:
+- 250ms debounce + `latestInputsRef` guard against stale API race conditions.
+- Explicit categorical grouping combines Resources Medium/High and Parental
+  Medium/High weights into clean single bars in FactorChart.jsx.
+
+Relevant Figures / Metrics:
+- 5 UI Routes | 12 API Endpoints | 21 Pydantic Schemas | 68 Repo Files.
+
+What to Say While Presenting:
+Explain how backend and frontend fit together, highlight your favorite engineered
+features (exact mathematical reconstruction in FactorChart, genuine What-If calls,
+and non-leaking random profile testing), and invite them to see the live demo.
+
+--------------------------------------------------------------------------------
+SLIDE 10: RESULTS AND EVALUATION
+--------------------------------------------------------------------------------
+Suggested Title:
+Empirical Results & Baseline Comparisons
+
+Important Points to Include:
+Module 1 Results (1,322 Held-Out Test Students):
+- 5-Feature Baseline -> R^2: 0.6584 | MAE: 1.3242 | RMSE: 2.1255 | CV R^2: 0.5673
+- 8-Feature Production -> R^2: 0.7515 | MAE: 0.9097 | RMSE: 1.8127 | CV R^2: 0.6563
+- Gains: +14.1% relative R^2 improvement; -31.3% MAE reduction; theoretical
+  score ceiling raised from 79.61 to 84.73 marks.
+
+Module 2 Results (79 Stratified Test Students: 26 At Risk, 53 Pass):
+- Dummy Baseline -> Balanced Acc: 50.00% | Recall: 0.00% | F1: 0.0000 | ROC-AUC: 0.5000
+- Logistic Reg (0.45) -> Balanced Acc: 72.39% | Recall: 73.08% (19/26) |
+  Precision: 55.88% | F1: 0.6333 | ROC-AUC: 0.7565 | PR-AUC: 0.6141 | Brier: 0.2006
+- Confusion Matrix (Logistic): TN=38, FP=15, FN=7, TP=19 (vs Dummy: FN=26, TP=0).
+- 5-Fold Stratified CV (316 Train): Balanced Acc = 0.6378 | ROC-AUC = 0.6725.
+
+Actual Project Details & Technical Information:
+- Note cleanly that R^2 = 0.7515 means 75.15% explained variance (NOT accuracy).
+
+Relevant Figures / Metrics:
+- Put both comparison tables + Confusion Matrix 2x2 grid directly on Slide 10!
+
+What to Say While Presenting:
+Point out both key wins: (1) adding 3 academic support features cut MAE below
+1 mark, and (2) balanced Logistic Regression caught 19 out of 26 failing
+students where the naive baseline caught zero!
+
+--------------------------------------------------------------------------------
+SLIDE 11: APPLICATIONS AND LIMITATIONS
+--------------------------------------------------------------------------------
+Suggested Title:
+Real-World Applications & System Limitations
+
+Important Points to Include:
+Applications:
+- Academic Advisor Early Triage: Spot students needing math tutoring or
+  attendance outreach before final exams.
+- Student Self-Exploration: Visualize habit changes safely via What-If cards.
+- Institutional Resource Insights: Quantify impact of educational resource access.
+- Applied ML Reference Platform: Complete blueprint for transparent educational AI.
+
+Honest Technical & Ethical Limitations:
+1. Correlation != Causation: Weights describe statistical association, not
+   guaranteed intervention guarantees (e.g., schoolsup selection effect).
+2. Linear Additive Constraint: Does not capture complex non-linear interactions.
+3. Score Compression (DS1): Few scores >80 (0.64%) and none <55 pull predictions
+   toward the 67.23 mean (regression to the mean).
+4. Cohort Scope (DS2): Trained on 395 Portuguese secondary school students (2008);
+   cannot be deployed blindly to Indian colleges without local retraining.
+5. Human-in-the-Loop Necessity: Screening assists educators; it never replaces
+   human judgment.
+
+Actual Project Details & Technical Information:
+- Disclosed directly in UI via Insights (`model_limitations`), Predict
+  (`WhatIfInsights` Model Note), and RiskAssessment (`disclaimer`).
+
+Relevant Figures / Metrics:
+- Only 42/6,606 (0.64%) score >80 in DS1; n=395 regional cohort in DS2.
+
+What to Say While Presenting:
+Examiners respect engineers who know their system's limits! Explain clearly
+why our tool assists human mentors rather than making automated decisions, and
+why local campus data is needed before production institutional rollout.
+
+--------------------------------------------------------------------------------
+SLIDE 12: CONCLUSION AND FUTURE SCOPE
+--------------------------------------------------------------------------------
+Suggested Title:
+Conclusion & Future Scope
+
+Important Points to Include:
+Conclusion:
+- Successfully engineered ScorePredict—a complete, reproducible, explainable
+  dual-module web application uniting Multiple Linear Regression and Class-
+  Weighted Logistic Regression over FastAPI and React.
+- Diagnosed real dataset constraints honestly and solved them cleanly through
+  feature expansion (5->8) and independent UCI risk classification.
+
+Future Scope:
+1. Local Institutional Dataset Retraining: Adapt pipelines to live college
+   LMS, lab attendance, and internal assessment records.
+2. Non-Linear Benchmarking & SHAP: Compare Gradient Boosting / Random Forest /
+   Regularized Regression alongside SHAP explanations.
+3. Longitudinal Temporal Validation: Train on Batch N and validate on Batch N+1.
+4. Advisor Portal & Batch Upload: Multi-student CSV roster screening, advisor
+   authentication, and database tracking.
+5. Automated Testing Pipeline: Pytest + Vitest integration tests in CI/CD.
+
+Actual Project Details & Technical Information:
+- Repository already structured modularly (`ml/`, `risk_model/`, `app/`,
+  `pages/`) for straightforward extension.
+
+Relevant Figures / Metrics:
+- Recap: R^2 = 0.7515 (MAE = 0.91 marks) | Risk Recall = 73.08% (Bal Acc = 72.39%).
+
+What to Say While Presenting:
+Summarize your strongest achievement in two crisp sentences, outline how future
+college-specific data and batch CSV screening will scale it further, thank the
+panel, and invite live questions or demonstration.
+================================================================================

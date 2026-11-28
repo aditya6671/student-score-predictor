@@ -1,0 +1,535 @@
+================================================================================
+SCORE PREDICT — COMPLETE REPOSITORY FILE STRUCTURE & ARCHITECTURE EXPLANATION
+================================================================================
+
+This document lists and explains every directory and file verified in the
+`student-score-predictor` repository (excluding auto-generated dependency/build
+folders such as `node_modules/`, `dist/`, `__pycache__/`, and `.git/`).
+
+--------------------------------------------------------------------------------
+COMPLETE REPOSITORY TREE
+--------------------------------------------------------------------------------
+student-score-predictor/
+├── .gitignore
+├── README.md
+├── run.bat
+├── backend/
+│   ├── requirements.txt
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── predictor.py
+│   │   ├── routes.py
+│   │   └── schemas.py
+│   ├── experimental/
+│   │   ├── __init__.py
+│   │   ├── data_loader.py
+│   │   ├── evaluate.py
+│   │   ├── metadata.py
+│   │   ├── predict.py
+│   │   ├── preprocessing.py
+│   │   ├── train.py
+│   │   ├── models/
+│   │   │   ├── experimental_linear_model.pkl
+│   │   │   └── experimental_metadata.json
+│   │   └── results/
+│   │       └── evaluation_diagnostics.json
+│   ├── ml/
+│   │   ├── evaluate.py
+│   │   ├── preprocess.py
+│   │   └── train.py
+│   ├── models/
+│   │   ├── linear_model.pkl
+│   │   └── model_metadata.json
+│   ├── risk_model/
+│   │   ├── __init__.py
+│   │   ├── evaluate.py
+│   │   ├── predictor.py
+│   │   ├── preprocess.py
+│   │   ├── train.py
+│   │   └── models/
+│   │       ├── academic_risk_model.pkl
+│   │       └── risk_metadata.json
+│   └── tests/
+│       └── test_experimental.py
+├── data/
+│   ├── StudentPerformanceFactors.csv
+│   ├── student-mat.csv
+│   ├── processed/
+│   │   └── student_scores_experimental_merged.csv
+│   └── raw/
+│       └── statistics_quest_student_scores.csv
+├── docs/
+│   ├── Dataset_Integration_Report.md
+│   ├── project-report.md
+│   ├── ScorePredict_File_Structure.txt
+│   ├── ScorePredict_Presentation_Content.txt
+│   ├── ScorePredict_Presentation_Speaker_Notes.txt
+│   ├── ScorePredict_Project_Summary.txt
+│   ├── ScorePredict_Viva_Questions_and_Answers.txt
+│   └── ScorePredict_Viva_Quick_Revision.txt
+└── frontend/
+    ├── .env.example
+    ├── index.html
+    ├── package.json
+    ├── package-lock.json
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx
+        ├── main.jsx
+        ├── api/
+        │   └── client.js
+        ├── components/
+        │   ├── ErrorBoundary.jsx
+        │   ├── ErrorState.jsx
+        │   ├── ExperimentalPredictorPanel.jsx
+        │   ├── FactorChart.jsx
+        │   ├── LoadingState.jsx
+        │   ├── Navbar.jsx
+        │   ├── ScoreGauge.jsx
+        │   ├── SliderInput.jsx
+        │   ├── StatCard.jsx
+        │   └── WhatIfInsights.jsx
+        ├── pages/
+        │   ├── About.jsx
+        │   ├── Home.jsx
+        │   ├── Insights.jsx
+        │   ├── Predict.jsx
+        │   └── RiskAssessment.jsx
+        └── styles/
+            ├── global.css
+            └── theme.css
+
+--------------------------------------------------------------------------------
+ROOT DIRECTORY FILES
+--------------------------------------------------------------------------------
+
+1. .gitignore
+   - What it does: Specifies files and directories that Git must ignore and
+     never track in version control.
+   - Why it is required: Prevents massive third-party dependency folders
+     (`node_modules/`), build outputs (`frontend/dist/`), Python bytecode
+     (`__pycache__/`), `.env` secrets, and IDE configs from polluting the
+     public GitHub repository.
+   - Connects to: Git CLI and GitHub remote repository.
+
+2. README.md
+   - What it does: Top-level public documentation displayed on the GitHub
+     repository home page.
+   - Why it is required: Explains the dual-module architecture, datasets,
+     equations, verified evaluation metrics, startup steps, API endpoints,
+     and limitations to visitors, users, and project examiners.
+   - Connects to: References `run.bat`, `docs/`, `backend/`, `frontend/`, and
+     dataset links.
+
+3. run.bat
+   - What it does: One-click Windows Batch automation script that launches the
+     entire ScorePredict full-stack application.
+   - Why it is required: Simplifies college demonstrations by checking system
+     prerequisites (`python` and `node`), training either `.pkl` model if
+     missing (`python -m backend.ml.train`, `python -m backend.risk_model.train`),
+     installing `frontend/node_modules` if missing, starting Uvicorn on port
+     8000, starting Vite on port 5173, and opening the default browser.
+   - Connects to: `backend/models/linear_model.pkl`,
+     `backend/risk_model/models/academic_risk_model.pkl`, `backend/app/main.py`,
+     and `frontend/package.json`.
+
+--------------------------------------------------------------------------------
+DATA DIRECTORY (data/)
+--------------------------------------------------------------------------------
+
+4. data/StudentPerformanceFactors.csv
+   - What it does: Raw Kaggle dataset used exclusively for Module 1 (Score
+     Prediction). Contains 6,607 student profiles and 20 attributes.
+   - Why it is required: Source data for preprocessing, training, evaluation,
+     Insights EDA charts, and `/random-profile` sampling.
+   - Used by: `backend/ml/train.py`, `backend/app/predictor.py`.
+
+5. data/student-mat.csv
+   - What it does: Official UCI Student Performance (Mathematics) dataset used
+     exclusively for Module 2 (Academic Risk Assessment). Uses semicolon (`;`)
+     delimiters and holds 395 records across 33 attributes.
+   - Why it is required: Supplies authentic passing and failing (G3 < 10)
+     student profiles for training Logistic Regression and `/risk/random-profile`.
+   - Used by: `backend/risk_model/train.py`, `backend/risk_model/predictor.py`.
+
+6. data/raw/statistics_quest_student_scores.csv
+   - What it does: Unmodified deterministic synthetic dataset (`400` rows, `7`
+     columns, CC0-1.0, seed `20241022`) containing `27` low-score profiles (`< 55`).
+   - Why it is required: Evaluates synthetic data augmentation in isolation
+     without altering production raw CSVs.
+   - Used by: `backend/experimental/data_loader.py`.
+
+7. data/processed/student_scores_experimental_merged.csv
+   - What it does: Harmonized 7,006-row audit table (`6,606` Kaggle + `400`
+     Statistics Quest) with `record_id`, `data_source`, 4 canonical features,
+     `Exam_Score`, and leakage-free `split_role`.
+   - Why it is required: Provides reproducible training/testing provenance and
+     powers `POST /experimental/random-profile` feature sampling.
+   - Used by: `backend/experimental/train.py`, `backend/experimental/predict.py`,
+     and `backend/tests/test_experimental.py`.
+
+--------------------------------------------------------------------------------
+BACKEND ROOT & CONFIGURATION (backend/)
+--------------------------------------------------------------------------------
+
+6. backend/requirements.txt
+   - What it does: Lists required Python packages and minimum versions
+     (`fastapi>=0.110.0`, `uvicorn>=0.28.0`, `pydantic>=2.6.0`, `pandas>=2.2.0`,
+     `numpy>=1.26.0`, `scikit-learn>=1.4.0`, `joblib>=1.3.0`).
+   - Why it is required: Enables reproducible Python environment installation via
+     `pip install -r backend/requirements.txt`.
+
+--------------------------------------------------------------------------------
+MODULE 1 ML PIPELINE (backend/ml/ and backend/models/)
+--------------------------------------------------------------------------------
+
+7. backend/ml/preprocess.py
+   - What it does: Defines feature lists (`NUMERICAL_FEATURES`,
+     `CATEGORICAL_FEATURES`, `BASELINE_FEATURE_COLUMNS`, `TARGET_COLUMN`),
+     `load_and_validate_data()`, `prepare_features_and_target()`,
+     `split_dataset()`, `build_preprocessor()`, and `build_baseline_preprocessor()`.
+   - Why it is required: Centralizes cleaning rules (e.g., removing Exam_Score
+     > 100 row 1525) and guarantees identical column ordering and Scikit-learn
+     transformers (`StandardScaler` + `OneHotEncoder(drop='first')`) between
+     training and inference.
+   - Used by: `backend/ml/train.py` and `backend/app/predictor.py`.
+
+8. backend/ml/evaluate.py
+   - What it does: Implements `evaluate_model()` (MAE, MSE, RMSE, R^2) and
+     `detailed_evaluation()` (adds 5-Fold KFold cross-validation R^2 and actual
+     vs predicted high-score distribution counts >75, >80, >85, >90).
+   - Why it is required: Provides consistent quantitative comparison between the
+     5-feature baseline and 8-feature production model.
+   - Used by: `backend/ml/train.py`.
+
+9. backend/ml/train.py
+   - What it does: Orchestrates end-to-end training (`train_and_export()`):
+     validates data, trains both 5-feature baseline and 8-feature production
+     pipelines on the 80:20 split, calculates training-only `feature_ranges`
+     and `input_defaults`, computes `theoretical_ceiling`, and serializes
+     outputs.
+   - Why it is required: Reproducibly builds `linear_model.pkl` and
+     `model_metadata.json`. Run automatically by `run.bat` if `.pkl` is absent.
+   - Used by: CLI (`python -m backend.ml.train`) and `run.bat`.
+
+10. backend/models/linear_model.pkl
+    - What it does: Binary Joblib file storing the fitted 8-feature Scikit-learn
+      Pipeline (`ColumnTransformer` + `LinearRegression`).
+    - Why it is required: Allows FastAPI to run instant sub-millisecond score
+      predictions at runtime without retraining on 5,284 rows per startup.
+    - Used by: `backend/app/predictor.py`.
+
+11. backend/models/model_metadata.json
+    - What it does: JSON artifact holding evaluation metrics, 5-vs-8 model
+      comparison, high-score analysis, intercept (64.6322), 10 learned weights,
+      `scaler_params` (mean/scale), training `feature_ranges`, `input_defaults`,
+      cleaning counts, and `score_bands`.
+    - Why it is required: Powers `/metadata`, `/insights`, and frontend slider
+      min/max/median bounds from real training statistics.
+    - Used by: `backend/app/predictor.py`.
+
+--------------------------------------------------------------------------------
+MODULE 2 ACADEMIC RISK PIPELINE (backend/risk_model/)
+--------------------------------------------------------------------------------
+
+12. backend/risk_model/__init__.py
+    - What it does: Marks `backend/risk_model/` as a Python package.
+    - Why it is required: Enables modular imports such as
+      `from backend.risk_model.predictor import risk_predictor_instance`.
+
+13. backend/risk_model/preprocess.py
+    - What it does: Defines the 10 pre-examination risk features,
+      `STUDYTIME_MAPPING`, `FAILURES_MAPPING`, `load_and_validate_risk_data()`
+      (reads `;`-delimited CSV and creates `at_risk = (G3 < 10)`), stratified
+      `split_risk_dataset()`, and `build_risk_preprocessor()`.
+    - Why it is required: Ensures G1 and G2 are excluded, preserves the 32.91%
+      risk prevalence across splits, and standardizes/encodes inputs cleanly.
+    - Used by: `backend/risk_model/train.py` and `backend/risk_model/predictor.py`.
+
+14. backend/risk_model/evaluate.py
+    - What it does: Implements `evaluate_risk_classifier()` (at decision
+      threshold 0.45: precision, recall, F1, balanced accuracy, ROC-AUC,
+      PR-AUC, Brier score, confusion matrix) and `cross_validate_risk_model()`
+      (5-Fold StratifiedKFold with `cross_val_predict`).
+    - Why it is required: Evaluates imbalanced classification skill properly
+      instead of relying on misleading raw accuracy.
+    - Used by: `backend/risk_model/train.py`.
+
+15. backend/risk_model/train.py
+    - What it does: Trains `DummyClassifier(strategy='most_frequent')` baseline
+      and `LogisticRegression(random_state=42, class_weight='balanced',
+      max_iter=1000)` on the 316 training records, computes odds ratios
+      (`np.exp(coef)`), extracts training defaults/ranges, and exports artifacts.
+    - Why it is required: Produces `academic_risk_model.pkl` and
+      `risk_metadata.json` needed by the risk API module.
+    - Used by: CLI (`python -m backend.risk_model.train`) and `run.bat`.
+
+16. backend/risk_model/predictor.py
+    - What it does: Defines `RiskPredictor` class and singleton
+      `risk_predictor_instance`. Handles model loading, `/risk/metadata`,
+      `sample_random_profile()` (excluding G3), `predict()` (applying 0.45
+      threshold and non-judgmental wording), and `generate_recommendations()`.
+    - Why it is required: Decouples risk inference and educational advice rules
+      from FastAPI HTTP routing.
+    - Used by: `backend/app/routes.py` and `backend/app/predictor.py` (for
+      attaching `academic_risk_analysis` to `/insights`).
+
+17. backend/risk_model/models/academic_risk_model.pkl
+    - What it does: Joblib-serialized Logistic Regression Scikit-learn Pipeline.
+    - Used by: `backend/risk_model/predictor.py`.
+
+18. backend/risk_model/models/risk_metadata.json
+    - What it does: Stores UCI dataset metadata, citation, 0.45 decision
+      threshold, Logistic Regression vs Dummy baseline evaluation metrics, 5-fold
+      CV metrics, confusion matrices, intercept (0.0746), feature odds ratios,
+      feature ranges, and defaults.
+    - Used by: `backend/risk_model/predictor.py` -> `/risk/metadata` & `/insights`.
+
+--------------------------------------------------------------------------------
+ADDITIONAL 4-FEATURE PIPELINE & TESTS (backend/experimental/ and backend/tests/)
+--------------------------------------------------------------------------------
+
+- backend/experimental/__init__.py
+  - Package initializer isolating the synthetic-augmented 4-feature pipeline.
+
+- backend/experimental/data_loader.py
+  - Harmonizes `StudentPerformanceFactors.csv` and `statistics_quest_student_scores.csv`
+    without inventing unavailable columns (`has_tutoring` binary coarsening),
+    assigns deterministic `record_id` values (`KAG_*` / `SQ_*`), preserves exact
+    80:20 Kaggle splits (`5,284`/`1,322`) and stratified SQ splits (`320`/`80`),
+    and exports `data/processed/student_scores_experimental_merged.csv`.
+
+- backend/experimental/preprocessing.py
+  - Defines `EXPERIMENTAL_FEATURES` (`Previous_Scores`, `Attendance`,
+    `Hours_Studied`, `has_tutoring`) and `ColumnTransformer` pipelines for
+    4-feature and 3-feature ablation models.
+
+- backend/experimental/evaluate.py & backend/experimental/train.py
+  - Trains Model B (Kaggle 4F), Model D (`100`-SQ), Model C (`320`-SQ main
+    4F artifact), and 3-feature tutoring ablation; evaluates overall & score-band
+    (`<55`, `55-64`, `65-74`, `75-84`, `85-100`) performance; exports
+    `experimental_linear_model.pkl`, `experimental_metadata.json`, and
+    `results/evaluation_diagnostics.json`.
+
+- backend/experimental/metadata.py & backend/experimental/predict.py
+  - Loads metadata and defines `ExperimentalPredictor` singleton
+    (`experimental_predictor_instance`) with `predict()` (clipping display to
+    `[0, 100]` while reporting `raw_predicted_score`) and `sample_random_profile()`
+    (returns only the 4 input features, never `Exam_Score`).
+
+- backend/tests/test_experimental.py
+  - Automated `pytest` suite (`5` tests) verifying raw datasets remain intact,
+    harmonized splits stay leakage-free, saved metrics match exact diagnostics,
+    and FastAPI routes/OpenAPI/Pydantic validations pass.
+
+--------------------------------------------------------------------------------
+FASTAPI WEB SERVER LAYER (backend/app/)
+--------------------------------------------------------------------------------
+
+19. backend/app/main.py
+    - What it does: Creates the `FastAPI` instance (`ScorePredict API` v1.0.0),
+      loads the regression model on startup via `@asynccontextmanager lifespan`,
+      configures permissive `CORSMiddleware`, and mounts `router` at both `""`
+      and `"/api"`.
+    - Why it is required: Serves as the ASGI entry point executed by Uvicorn.
+    - Used by: `uvicorn backend.app.main:app` in `run.bat`.
+
+20. backend/app/schemas.py
+    - What it does: Defines 21 Pydantic v2 request/response models:
+      `PredictionRequest`, `FeatureContribution`, `WhatIfItem`,
+      `PredictionResponse`, `HealthResponse`, `ScoreBand`, `MetadataResponse`,
+      `ScoreDistributionBin`, `CorrelationItem`, `BivariateDataPoint`,
+      `CoefficientItem`, `RandomProfileResponse`, `InsightsResponse`,
+      `RiskPredictionRequest`, `RiskActionItem`, `RiskPredictionResponse`,
+      `RiskRandomProfileResponse`, `RiskHealthResponse`,
+      `ExperimentalPredictionRequest`, `ExperimentalPredictionResponse`, and
+      `ExperimentalRandomProfileResponse`.
+    - Why it is required: Validates every incoming API input (blocking invalid
+      categories or out-of-range numbers with HTTP 422) and guarantees exact
+      JSON contracts for OpenAPI docs (`/docs`) and React.
+    - Used by: `backend/app/routes.py`.
+
+21. backend/app/predictor.py
+    - What it does: Defines `Predictor` class and singleton `predictor_instance`.
+      Implements `classify_score()`, `sample_random_profile()`, `predict()`
+      (grouped mathematical feature contributions + 8 What-If inference
+      scenarios), and `get_insights()` (cached EDA calculations + risk metadata).
+    - Why it is required: Core inference and analytics engine for Module 1.
+    - Used by: `backend/app/main.py` and `backend/app/routes.py`.
+
+22. backend/app/routes.py
+    - What it does: Defines FastAPI `router` mapping all 12 endpoints (`/health`,
+      `/metadata`, `/predict`, `/random-profile`, `/insights`, `/risk/health`,
+      `/risk/metadata`, `/risk/predict`, `/risk/random-profile`,
+      `/experimental/metadata`, `/experimental/predict`,
+      `/experimental/random-profile`) to the three predictor singletons with
+      HTTP 503/500 exception handling.
+    - Used by: `backend/app/main.py`.
+
+--------------------------------------------------------------------------------
+FRONTEND CONFIGURATION & ENTRY (frontend/ and frontend/src/)
+--------------------------------------------------------------------------------
+
+23. frontend/package.json & frontend/package-lock.json
+    - What it does: Declares npm dependencies (`react`, `react-dom`,
+      `react-router-dom`, `recharts`, `lucide-react`), devDependencies (`vite`,
+      `@vitejs/plugin-react`), scripts (`dev`, `build`, `preview`), and exact
+      locked sub-dependency tree.
+    - Used by: `npm install`, `npm run dev`, and `npm run build`.
+
+24. frontend/vite.config.js
+    - What it does: Configures Vite with `@vitejs/plugin-react` and binds the dev
+      server to port `5173` with `host: true`.
+
+25. frontend/.env.example
+    - What it does: Documents the `VITE_API_BASE_URL=http://localhost:8000`
+      environment variable template.
+    - Used as reference for custom deployment URLs in `frontend/src/api/client.js`.
+
+26. frontend/index.html
+    - What it does: HTML shell loading Google Fonts (`Inter` and `Plus Jakarta
+      Sans`), inline SVG graduation cap favicon, page title, and `<div id="root">`
+      mounting `<script type="module" src="/src/main.jsx">`.
+
+27. frontend/src/main.jsx
+    - What it does: React entry file importing `global.css` and rendering
+      `<App />` into `#root`.
+
+28. frontend/src/App.jsx
+    - What it does: Configures `BrowserRouter`, persistent `<Navbar />`,
+      `<ErrorBoundary>` around `<Routes>` (`/`, `/predict`, `/risk-assessment`,
+      `/insights`, `/about`, and fallback `*` -> `/`), plus dual-module footer.
+
+29. frontend/src/api/client.js
+    - What it does: Provides `request()` wrapper over `fetch()` and exports 12
+      typed API helpers: `fetchHealth`, `fetchMetadata`, `predictScore`,
+      `fetchInsights`, `fetchRandomProfile`, `fetchRiskHealth`,
+      `fetchRiskMetadata`, `predictAcademicRisk`, `fetchRiskRandomProfile`,
+      `fetchExperimentalMetadata`, `predictExperimentalScore`, and
+      `fetchExperimentalRandomProfile`.
+    - Used by: `Home.jsx`, `Predict.jsx`, `ExperimentalPredictorPanel.jsx`,
+      `RiskAssessment.jsx`, and `Insights.jsx`.
+
+30. frontend/src/styles/theme.css & frontend/src/styles/global.css
+    - What it does: Defines color tokens (`--color-primary: #5B3FD6`, semantic
+      status colors, backgrounds), typography scale, cards, buttons, badges,
+      custom range slider styles, segmented controls, and responsive CSS Grid
+      breakpoints (1080px and 768px).
+
+--------------------------------------------------------------------------------
+FRONTEND COMPONENTS (frontend/src/components/)
+--------------------------------------------------------------------------------
+
+31. frontend/src/components/Navbar.jsx
+    - What it does: Sticky top navigation bar with brand logo, links to Home,
+      Predict Score, Risk Assessment (with "UCI" badge), Insights, About, a
+      "Try Predictor" CTA, and a responsive mobile hamburger drawer.
+    - Used by: `App.jsx`.
+
+32. frontend/src/components/SliderInput.jsx
+    - What it does: Accessible range input displaying live numeric pill, min/max
+      bounds, subtext, configurable `step` (1 or 0.1), and linear-gradient track
+      fill computed dynamically via `((numVal - numMin) / (numMax - numMin)) * 100`.
+    - Used by: `Predict.jsx`, `ExperimentalPredictorPanel.jsx`, and
+      `RiskAssessment.jsx`.
+
+32B. frontend/src/components/ExperimentalPredictorPanel.jsx
+    - What it does: Isolated panel for the `Additional 4-Feature Harmonized Model`
+      (`MULTI-DATASET` badge), providing `Reset` (training medians/modes),
+      `Generate Random` (calling `POST /experimental/random-profile`), 3 numeric
+      sliders (`0.1`-step precision on `Attendance` & `Hours_Studied`), binary
+      `Tutoring` toggle, Raw Model Output + `[0, 100]` clipping note, and the
+      `Dataset & Validation Note`.
+    - Used by: `Predict.jsx`.
+
+33. frontend/src/components/ScoreGauge.jsx
+    - What it does: Semi-circular SVG radial gauge animating predicted score out
+      of 100, displaying rounded + 2-decimal exact score, color-coded range
+      badge, and the descriptive Training Cohort Score Ranges legend.
+    - Used by: `Predict.jsx`.
+
+34. frontend/src/components/FactorChart.jsx
+    - What it does: Custom diverging horizontal bar chart centered at Zero;
+      negative contributions grow left in crimson (`#B42B3A`) and positive
+      contributions grow right in purple (`--color-primary`), with Baseline and
+      Mathematical Total reconciliation footer.
+    - Used by: `Predict.jsx`.
+
+35. frontend/src/components/WhatIfInsights.jsx
+    - What it does: Renders the 8 What-If simulation cards with factor-specific
+      Lucide icons, delta score arrows, modified score estimate, and an ethical
+      "Model Note" disclaimer.
+    - Used by: `Predict.jsx`.
+
+36. frontend/src/components/StatCard.jsx
+    - What it does: Uniform KPI summary card with tabular numerals and optional
+      icon badge.
+    - Used by: `Home.jsx` and `Insights.jsx`.
+
+37. frontend/src/components/LoadingState.jsx & ErrorState.jsx & ErrorBoundary.jsx
+    - What they do: Consistent loading spinner, API/connection retry card, and
+      React class ErrorBoundary preventing blank white screens on runtime crashes.
+    - Used by: `App.jsx`, `Predict.jsx`, `RiskAssessment.jsx`, `Insights.jsx`.
+
+--------------------------------------------------------------------------------
+FRONTEND PAGES (frontend/src/pages/)
+--------------------------------------------------------------------------------
+
+38. frontend/src/pages/Home.jsx (`/`)
+    - What it does: Landing page with hero introduction, quick navigation buttons
+      to Predict Score / Academic Risk Screening / Analytics, live Model 1 KPI
+      StatCards fetched from `/metadata`, and 3 capability overview cards.
+
+39. frontend/src/pages/Predict.jsx (`/predict`)
+    - What it does: Interactive prediction dashboard with `Prediction Pipeline
+      Selection` switcher (`Standard 8-Feature Model` vs `Additional 4-Feature
+      Model` with `4-FEATURE` badge). Default mode presents 5 sliders, 3
+      segmented controls, Reset and Generate Random buttons, 250ms debounced
+      predictions, cross-module link to `/risk-assessment`, ScoreGauge,
+      FactorChart, and WhatIfInsights; additional mode mounts
+      `ExperimentalPredictorPanel`.
+
+40. frontend/src/pages/RiskAssessment.jsx (`/risk-assessment`)
+    - What it does: Primary Module 2 early-warning dashboard with 2 sliders (`age`,
+      `absences`), 2 ordinal segmented controls (`studytime`, `failures`), 6
+      binary toggles, Reset and Generate Random Profile buttons, explicit
+      "Evaluate Academic Risk" button, risk probability progress bar showing the
+      45% threshold, educational disclaimer, tailored Recommended Support Actions,
+      and UCI population context note.
+
+41. frontend/src/pages/Insights.jsx (`/insights`)
+    - What it does: Comprehensive analytics view combining both modules: Model 1
+      provenance cards, Empirical Score Distribution Recharts bar chart, 5-vs-8
+      Model Comparison table, High-Score Boundary analysis, Correlation bar chart
+      + Study Hours/Attendance bivariate Recharts line charts, Model 1 regression
+      coefficients table, AND Model 2 UCI metrics table, side-by-side Confusion
+      Matrices (Logistic Regression vs Dummy Baseline), Risk Odds Ratios table,
+      and combined System Architecture & Limitations card.
+
+42. frontend/src/pages/About.jsx (`/about`)
+    - What it does: Documentation view summarizing Objectives, 7-step Engineering
+      Methodology, Tech Stack, and external dataset attribution links (Kaggle &
+      UCI).
+
+--------------------------------------------------------------------------------
+DOCUMENTATION DIRECTORY (docs/)
+--------------------------------------------------------------------------------
+
+43. docs/Dataset_Integration_Report.md
+    - 25-section technical report detailing the controlled Statistics Quest
+      integration, harmonization rules, Model A/B/C/D ablations, `/experimental/*`
+      APIs, Generate Random UI, and negative-result conclusions below 55.
+
+44. docs/project-report.md
+    - Academic engineering report covering Module 1, Module 2, and Section 8
+      addendum on the Additional 4-Feature Harmonized Model.
+
+45. docs/ScorePredict_Project_Summary.txt
+46. docs/ScorePredict_Viva_Questions_and_Answers.txt
+47. docs/ScorePredict_Viva_Quick_Revision.txt
+48. docs/ScorePredict_File_Structure.txt (this file)
+49. docs/ScorePredict_Presentation_Content.txt
+50. docs/ScorePredict_Presentation_Speaker_Notes.txt
+    - Academic study, viva preparation, file reference, and presentation text
+      guides updated to reflect all modules, 12 endpoints, and Generate Random.
+================================================================================

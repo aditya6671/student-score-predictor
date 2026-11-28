@@ -1,0 +1,1709 @@
+================================================================================
+SCORE PREDICT — COMPLETE VIVA QUESTIONS AND ANSWERS (145 QUESTIONS)
+================================================================================
+
+Instructions for Student: Read these answers aloud to practice explaining them
+in your own natural words. Every answer includes:
+  (1) Direct Answer (clear 1–2 sentence punchline to say first)
+  (2) Simple Explanation (easy conceptual understanding)
+  (3) How It Relates to ScorePredict (exact files, features, and verified data)
+  (4) Practical Example (when helpful to impress the examiner)
+
+================================================================================
+CATEGORY A: PROJECT INTRODUCTION (Q1 – Q7)
+================================================================================
+
+Q1. What is ScorePredict?
+1. Direct Answer: ScorePredict is a full-stack academic machine learning web
+   application with two independent modules: an 8-feature Multiple Linear
+   Regression model that predicts a student's exam score (0–100), and a Class-
+   Weighted Logistic Regression model that screens for early academic risk.
+2. Simple Explanation: Instead of just guessing how a student will perform,
+   ScorePredict takes real academic and lifestyle inputs, computes a predicted
+   score or risk level, breaks down which factors helped or hurt the prediction,
+   and lets users run live What-If experiments.
+3. How It Relates to ScorePredict: Built with Python/Scikit-learn pipelines
+   stored in backend/models/ and backend/risk_model/models/, served via FastAPI
+   (backend/app/main.py), and displayed in a 5-page React UI (frontend/src/).
+4. Practical Example: A student can adjust Study Hours from 20 to 25 hrs/week
+   and immediately watch the gauge move, the factor chart update, and the
+   What-If panel show the exact estimated uplift.
+
+Q2. Why did you choose this project?
+1. Direct Answer: I chose this project because academic performance is directly
+   relatable to both students and faculty, and building it properly required
+   solving genuine machine learning engineering problems across regression,
+   classification, explainability, and full-stack integration.
+2. Simple Explanation: Many student ML projects stop at a Jupyter Notebook with
+   one small model. I wanted to build a real deployable application where you
+   can also explain every single number on screen mathematically.
+3. How It Relates to ScorePredict: During development, we discovered that the
+   first dataset had zero scores under 55, so we upgraded the project from 5 to
+   8 features and added a second UCI classification module instead of faking
+   "At Risk" thresholds.
+
+Q3. What problem does it solve?
+1. Direct Answer: It solves the lack of early, transparent, quantitative feedback
+   on student performance and academic support needs before final examinations.
+2. Simple Explanation: Normally, students and teachers only find out a student
+   is struggling after mid-term or final results come out. ScorePredict turns
+   everyday habits—study hours, attendance, past failures, resources—into
+   early actionable insights.
+3. How It Relates to ScorePredict: The Predict Score page shows continuous
+   sensitivity to habits, while the Risk Assessment page excludes G1/G2 exam
+   grades so advisors can spot support needs early in the term.
+
+Q4. Why is machine learning required here instead of simple rules?
+1. Direct Answer: Machine learning learns the actual numerical weights and trade-
+   offs directly from thousands of historical student profiles instead of relying
+   on arbitrary hand-written rules.
+2. Simple Explanation: If I manually write "add 2 points for every study hour",
+   that is just a guess. Linear Regression and Logistic Regression measure the
+   real statistical relationship across all variables simultaneously.
+3. How It Relates to ScorePredict: On 5,284 training rows, Multiple Linear
+   Regression automatically learned that High Access_to_Resources contributes
+   +2.1027 and Attendance (+1 std dev) contributes +2.2908, whereas Sleep_Hours
+   has almost negligible weight (-0.0131).
+
+Q5. Who can benefit from this application?
+1. Direct Answer: Students, faculty advisors/mentors, and institutional counselors
+   benefit directly from ScorePredict.
+2. Simple Explanation: Students can explore how changing controllable habits
+   like attendance or study hours affects estimated scores, while mentors can
+   quickly review non-judgmental support recommendations for high-risk habits.
+3. How It Relates to ScorePredict: Predict.jsx targets self-exploration (sliders
+   + WhatIfInsights), whereas RiskAssessment.jsx generates faculty/mentor
+   action items via generate_recommendations() in backend/risk_model/predictor.py.
+
+Q6. Why is it called a "dual-module" system?
+1. Direct Answer: Because ScorePredict separates continuous score prediction
+   and binary pass/fail risk screening into two completely independent ML
+   pipelines trained on two separate datasets.
+2. Simple Explanation: One tool estimates "around how many marks out of 100?"
+   and the other tool answers "does this student match patterns needing early
+   academic support?". Each job uses the right algorithm and the right dataset.
+3. How It Relates to ScorePredict: Model 1 uses backend/ml/ + Kaggle
+   StudentPerformanceFactors.csv; Model 2 uses backend/risk_model/ + UCI
+   student-mat.csv. Neither dataset feeds into the other.
+
+Q7. What makes ScorePredict suitable as a B.Tech engineering project rather
+    than a simple prototype?
+1. Direct Answer: Every insight, slider default, feature contribution, what-if
+   shift, and evaluation metric in the UI is computed dynamically from real
+   datasets and real Scikit-learn pipelines—nothing is hardcoded or mocked.
+2. Simple Explanation: The system implements schema validation (Pydantic),
+   leakage-free preprocessing (ColumnTransformer inside Pipeline), cross-
+   validation, baseline benchmarking, model serialization, and error boundaries.
+3. How It Relates to ScorePredict: Reconstructing predicted_score via
+   Baseline + sum(Contributions) matches within rounding tolerance (0.001 pts),
+   and dummy/baseline comparisons prove every upgrade empirically.
+
+================================================================================
+CATEGORY B: PROBLEM STATEMENT AND OBJECTIVES (Q8 – Q14)
+================================================================================
+
+Q8. What is the actual problem statement of your project?
+1. Direct Answer: The problem is to build an explainable dual-pipeline web
+   system that predicts continuous exam scores from academic/lifestyle factors
+   and separately identifies early academic risk without mixing incompatible
+   educational datasets.
+2. Simple Explanation: We need accurate numerical score forecasting AND honest
+   fail-risk screening, plus transparent reasoning explaining why each output
+   occurred.
+3. How It Relates to ScorePredict: Addressed via Multiple Linear Regression on
+   6,606 Kaggle records (Model 1) and Class-Weighted Logistic Regression on 395
+   UCI Mathematics records (Model 2).
+
+Q9. What is the existing approach in colleges or basic demos, and what are its
+    drawbacks?
+1. Direct Answer: Existing approaches rely either on manual spreadsheet review
+   after mid-terms or naive single-model scripts that misclassify low scores on
+   skewed datasets without explainability.
+2. Simple Explanation: Manually tracking hundreds of students is slow and
+   reactive. On the ML side, many basic demos train only one linear model on a
+   dataset where everyone scores 55–100, and still slap an "At Risk" badge on
+   scores under 50 even though the model never saw a failing student.
+3. How It Relates to ScorePredict: In DS1, 0 out of 6,606 cleaned records
+   scored below 55. ScorePredict fixed this by replacing arbitrary "At Risk"
+   labels on Model 1 with descriptive cohort bands ("Typical Score Range", etc.)
+   and building Model 2 specifically on UCI data containing 32.91% failing rows.
+
+Q10. What is the proposed solution in ScorePredict?
+1. Direct Answer: A full-stack decoupled ML architecture combining an upgraded
+   8-feature Multiple Linear Regression predictor, an independent UCI Logistic
+   Regression risk screener, FastAPI REST validation, and an interactive React
+   explainability dashboard.
+2. Simple Explanation: Instead of one imperfect model doing everything poorly, we
+   give each prediction problem its own specialized pipeline, benchmark both
+   against baselines, and present exact breakdowns clearly in the browser.
+3. How It Relates to ScorePredict: Accessible through /predict (Predict.jsx),
+   /risk-assessment (RiskAssessment.jsx), and /insights (Insights.jsx).
+
+Q11. What are the core objectives of the project?
+1. Direct Answer: Clean and validate two educational datasets; build leakage-free
+   Scikit-learn pipelines; upgrade regression from 5 to 8 features; implement
+   real factor contributions and what-if simulation; build pre-exam risk
+   screening; and expose everything through FastAPI and React.
+2. Simple Explanation: Every stage of the classic ML engineering lifecycle—from
+   raw CSV cleaning up to browser visualization—had to work cleanly end to end.
+3. How It Relates to ScorePredict: Documented in README.md and implemented
+   across backend/ml/, backend/risk_model/, backend/app/, and frontend/src/.
+
+Q12. How does your system improve the academic monitoring process?
+1. Direct Answer: It shifts mentoring from reactive post-exam review to proactive,
+   explainable, pre-exam exploration and risk triage.
+2. Simple Explanation: Instead of waiting for final failure, a counselor sees a
+   student's risk probability (e.g., 68% with past failures = 1 and absences = 14)
+   paired with concrete support recommendations like foundational tutoring and
+   attendance check-ins.
+3. How It Relates to ScorePredict: Implemented in `generate_recommendations()`
+   in backend/risk_model/predictor.py and `WhatIfInsights` in Predict.jsx.
+
+Q13. Why did you upgrade the score prediction model from 5 features to 8?
+1. Direct Answer: Investigation showed the 5-feature model lacked tutoring and
+   support indicators, limiting R^2 to 0.6584 and capping predictions below 80
+   (theoretical ceiling 79.61); adding 3 features raised test R^2 to 0.7515.
+2. Simple Explanation: Study hours and attendance alone missed important help
+   factors—whether a student gets tutoring, educational resources, or strong
+   parental support. Including those 3 variables cut average prediction error by
+   31.3% (MAE dropped from 1.3242 to 0.9097 marks).
+3. How It Relates to ScorePredict: Recorded side by side in model_metadata.json
+   (`model_comparison`) and displayed on the /insights page.
+
+Q14. What non-technical ethical objective did you include in the risk module?
+1. Direct Answer: Avoiding stigmatizing labels and never treating probabilistic
+   model estimates as guaranteed outcomes or disciplinary judgments.
+2. Simple Explanation: Labeling a student "Failure" hurts morale. We deliberately
+   use constructive wording ("Academic Support Recommended") paired with an
+   explicit educational disclaimer.
+3. How It Relates to ScorePredict: Returned in RiskPredictor.predict() via
+   `result_headline`, `result_explanation`, and `disclaimer`.
+
+================================================================================
+CATEGORY C: TECHNOLOGY STACK (Q15 – Q30)
+================================================================================
+
+Q15. Why did you choose Python for the backend and machine learning?
+1. Direct Answer: Python is the industry standard for machine learning because of
+   mature scientific libraries (Scikit-learn, Pandas, NumPy) and seamless web API
+   integration via FastAPI.
+2. Simple Explanation: Using Python means we can write training scripts and live
+   prediction APIs in the same language, load `.pkl` models natively, and avoid
+   cross-language serialization headaches.
+3. How It Relates to ScorePredict: backend/requirements.txt specifies Python
+   packages for both ML training and FastAPI serving.
+
+Q16. What is FastAPI and why did you use it over Flask?
+1. Direct Answer: FastAPI is a modern, high-performance Python web framework
+   built on Starlette and Pydantic that provides automatic request validation
+   and interactive Swagger API docs out of the box.
+2. Simple Explanation: With Flask, you have to manually write lots of checking
+   code for JSON fields. FastAPI reads Pydantic schemas and automatically
+   rejects bad inputs (like Attendance = 150%) while generating `/docs`.
+3. How It Relates to ScorePredict: Configured in backend/app/main.py with
+   endpoints defined in backend/app/routes.py and validated by schemas.py.
+
+Q17. Why did you use React for the frontend?
+1. Direct Answer: React makes building interactive, state-driven user interfaces
+   efficient through reusable components and fast DOM updates.
+2. Simple Explanation: Because ScorePredict updates charts, gauges, and 8 What-If
+   cards live whenever a user slides a range control, React's component state
+   (`useState`, `useEffect`, `useRef`) keeps everything cleanly synchronized.
+3. How It Relates to ScorePredict: Pages live in frontend/src/pages/ and
+   reusable widgets in frontend/src/components/.
+
+Q18. What is Vite and why is it used with React?
+1. Direct Answer: Vite is a modern frontend build tool and development server
+   that provides near-instant module loading during development and optimized
+   production bundles.
+2. Simple Explanation: Older tools like Create React App bundle everything before
+   starting up, making dev servers slow. Vite serves ES modules directly on
+   demand and builds production static assets cleanly (`npm run build`).
+3. How It Relates to ScorePredict: Configured in frontend/vite.config.js on
+   port 5173 with `@vitejs/plugin-react`.
+
+Q19. What is Scikit-learn?
+1. Direct Answer: Scikit-learn is Python's primary open-source machine learning
+   library providing consistent APIs for preprocessing, pipelines, regression,
+   classification, cross-validation, and evaluation metrics.
+2. Simple Explanation: Instead of coding OLS matrix inversion or gradient
+   descent by hand, Scikit-learn provides battle-tested `fit()`, `predict()`,
+   `Pipeline`, and `ColumnTransformer` tools.
+3. How It Relates to ScorePredict: Powers `LinearRegression`,
+   `LogisticRegression`, `DummyClassifier`, `StandardScaler`, `OneHotEncoder`,
+   and all evaluation functions across backend/ml/ and backend/risk_model/.
+
+Q20. What is Pandas and how do you use it?
+1. Direct Answer: Pandas is a Python library for tabular data manipulation using
+   DataFrames—used here to load CSVs, validate rows, compute analytics, and
+   format single-row inputs for Scikit-learn pipelines.
+2. Simple Explanation: Think of Pandas like Excel inside Python code—it lets us
+   filter invalid scores, count nulls, compute groupby averages for charts, and
+   sample random students.
+3. How It Relates to ScorePredict: Used in preprocess.py (`pd.read_csv`,
+   boolean masking), train.py, predictor.py (`groupby`, `.corr()`, `.sample()`).
+
+Q21. What is NumPy?
+1. Direct Answer: NumPy is Python's core numerical computing library providing
+   fast multi-dimensional arrays and mathematical operations.
+2. Simple Explanation: Machine learning models do vector and array math under the
+   hood. We use NumPy directly to calculate RMSE square roots, percentiles/
+   threshold counts, and `np.exp()` for logistic odds ratios.
+3. How It Relates to ScorePredict: Used in backend/ml/evaluate.py,
+   backend/ml/train.py, and backend/risk_model/train.py.
+
+Q22. What is Joblib and why did you use it?
+1. Direct Answer: Joblib is a Python serialization library optimized for saving
+   and loading objects containing large NumPy arrays, making it Scikit-learn's
+   recommended tool for saving trained models.
+2. Simple Explanation: Training takes time and data; Joblib freezes the trained
+   Pipeline object into a `.pkl` file on disk so FastAPI can load it in
+   milliseconds when the server starts.
+3. How It Relates to ScorePredict: `joblib.dump()` in both `train.py` scripts
+   exports `linear_model.pkl` and `academic_risk_model.pkl`; `joblib.load()`
+   reloads them inside both `Predictor` classes.
+
+Q23. What is Recharts?
+1. Direct Answer: Recharts is a composable React charting library built on SVG
+   components for rendering responsive visualizations.
+2. Simple Explanation: It lets us write clean React tags like `<BarChart>` and
+   `<LineChart>` that resize smoothly inside `<ResponsiveContainer>` with
+   interactive hover tooltips.
+3. How It Relates to ScorePredict: Used in frontend/src/pages/Insights.jsx to
+   render the Score Distribution histogram, Feature Correlation horizontal bar
+   chart, Study Hours line chart, and Attendance line chart. (Note: `ScoreGauge`
+   and `FactorChart` are custom SVGs/CSS bars built directly without Recharts.)
+
+Q24. What is an API?
+1. Direct Answer: An API (Application Programming Interface) is a defined
+   contract specifying how two software components request and exchange data.
+2. Simple Explanation: Like a waiter taking an order from a table to the
+   kitchen, the API lets the React browser UI send student inputs to Python and
+   receive predicted scores back without knowing Python internals.
+3. How It Relates to ScorePredict: Exposed by FastAPI in backend/app/routes.py
+   and called via `fetch()` in frontend/src/api/client.js.
+
+Q25. What is REST?
+1. Direct Answer: REST (Representational State Transfer) is an architectural
+   style for web APIs using standard HTTP methods (GET, POST), stateless
+   requests, and resource-based URLs.
+2. Simple Explanation: Each URL represents an action or resource—we use `GET`
+   to fetch read-only metadata/health/insights and `POST` to send input JSON
+   payloads for prediction or sampling.
+3. How It Relates to ScorePredict: Examples include `GET /metadata`,
+   `POST /predict`, `GET /insights`, `GET /risk/metadata`, `POST /risk/predict`.
+
+Q26. What is JSON?
+1. Direct Answer: JSON (JavaScript Object Notation) is a lightweight, human-
+   readable text format using key-value pairs and arrays to exchange structured
+   data over HTTP.
+2. Simple Explanation: JavaScript (React) speaks objects natively and Python
+   (FastAPI) converts dictionaries seamlessly to/from JSON.
+3. How It Relates to ScorePredict: Both saved metadata artifacts
+   (`model_metadata.json`, `risk_metadata.json`) and all HTTP request/response
+   bodies use JSON.
+
+Q27. What is CORS and why did you configure it?
+1. Direct Answer: CORS (Cross-Origin Resource Sharing) is a browser security
+   mechanism controlling whether a webpage at one origin (localhost:5173) can
+   call an API at a different origin (localhost:8000).
+2. Simple Explanation: Because React runs on port 5173 and FastAPI runs on port
+   8000, the browser treats them as different origins and blocks API calls
+   unless the backend explicitly sends permission headers.
+3. How It Relates to ScorePredict: Enabled in backend/app/main.py using
+   `app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"],
+   allow_headers=["*"])`.
+
+Q28. How does the frontend communicate with the backend?
+1. Direct Answer: React components call helper functions in
+   `frontend/src/api/client.js`, which use the browser's `fetch()` API to send
+   HTTP JSON requests to `VITE_API_BASE_URL` (default `http://localhost:8000`).
+2. Simple Explanation: When a user adjusts a slider, after a 250ms debounce
+   delay, `predictScore(formData)` sends a `POST /predict` JSON payload, awaits
+   the FastAPI JSON response, and updates React state.
+3. How It Relates to ScorePredict: Controlled by `request()` in `client.js`,
+   which also catches network failures (`Failed to fetch`) and extracts FastAPI
+   `errorData.detail` messages cleanly.
+
+Q29. What is Pydantic and what role does it play?
+1. Direct Answer: Pydantic is a Python data validation library used by FastAPI
+   to enforce strict types, permissible categories, and value ranges at the
+   API boundary.
+2. Simple Explanation: If someone sends `"Attendance": 200` or `"Access_to_Resources":
+   "Invalid"`, Pydantic rejects the request immediately with HTTP 422 before it
+   ever touches the ML model.
+3. How It Relates to ScorePredict: `backend/app/schemas.py` defines 21 Pydantic
+   models including `PredictionRequest` (e.g., `Field(..., ge=0.0, le=100.0)`),
+   `RiskPredictionRequest` (`Literal['no', 'yes']`), and
+   `ExperimentalPredictionRequest` / `ExperimentalRandomProfileResponse`.
+
+Q30. What is Uvicorn?
+1. Direct Answer: Uvicorn is a lightning-fast ASGI (Asynchronous Server Gateway
+   Interface) web server used to run FastAPI applications in production and
+   development.
+2. Simple Explanation: FastAPI defines routes in Python, while Uvicorn acts as
+   the actual HTTP server listening on port 8000 for incoming requests.
+3. How It Relates to ScorePredict: Launched in `run.bat` via
+   `python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000`.
+
+================================================================================
+CATEGORY D: DATASET AND PREPROCESSING (Q31 – Q49)
+================================================================================
+
+Q31. What is a dataset?
+1. Direct Answer: A dataset is a structured collection of historical observations
+   (rows/records) described by measurable attributes (columns/features) used to
+   train and evaluate machine learning models.
+2. Simple Explanation: Think of it like a historical spreadsheet of past
+   students where each row is one student and each column is an attribute like
+   study hours or final grade.
+3. How It Relates to ScorePredict: Stored in `data/StudentPerformanceFactors.csv`
+   and `data/student-mat.csv`.
+
+Q32. Where did you collect the datasets from?
+1. Direct Answer: Dataset 1 is the Kaggle "Student Performance Factors" dataset
+   by Lai Nguyen, and Dataset 2 is the official UCI Machine Learning Repository
+   "Student Performance (Mathematics)" dataset by Paulo Cortez (2008).
+2. Simple Explanation: Using established public benchmark datasets ensures
+   reproducibility, authentic feature relationships, and academic credibility.
+3. How It Relates to ScorePredict: Attributed in `README.md`, `About.jsx`,
+   `RiskAssessment.jsx`, and `risk_metadata.json` (`DOI: 10.24432/C5TG7T`).
+
+Q33. How many records are present in each dataset?
+1. Direct Answer: Dataset 1 originally has 6,607 records (6,606 usable after
+   cleaning 1 invalid score of 101); Dataset 2 has 395 records (all 395 usable).
+2. Simple Explanation: Nearly every row in both datasets passed validation,
+   giving 5,284 training / 1,322 test rows for regression and 316 training / 79
+   test rows for classification.
+3. How It Relates to ScorePredict: Audited programmatically by
+   `load_and_validate_data()` and `load_and_validate_risk_data()`.
+
+Q34. What are features in machine learning?
+1. Direct Answer: Features (independent variables / X) are the measurable input
+   attributes fed into a model to make a prediction.
+2. Simple Explanation: Features are the clues the model looks at—such as study
+   hours, attendance percentage, past failures, or family support.
+3. How It Relates to ScorePredict: Module 1 uses 8 features (`FEATURE_COLUMNS`);
+   Module 2 uses 10 pre-exam features (`RISK_FEATURE_COLUMNS`).
+
+Q35. What is a target variable?
+1. Direct Answer: The target variable (dependent variable / y) is the actual
+   outcome column that the supervised ML model tries to predict.
+2. Simple Explanation: During training, the model sees both the clues (features)
+   and the answer (target). During inference, it predicts the target from clues
+   alone.
+3. How It Relates to ScorePredict: In Module 1, the target is continuous
+   `Exam_Score`. In Module 2, the binary target `at_risk` is derived from `G3`
+   (`1` if `G3 < 10`, else `0`).
+
+Q36. What are input and output variables in your system?
+1. Direct Answer: Inputs are student profile fields sent in POST requests;
+   outputs are predicted examination scores + contributions + what-ifs (Module 1)
+   or risk probability + risk class + support recommendations (Module 2).
+2. Simple Explanation: Inputs come from sliders and toggle buttons in React;
+   outputs are rendered back as gauges, bars, probability meters, and action cards.
+3. How It Relates to ScorePredict: Explicitly defined by `PredictionRequest` /
+   `PredictionResponse` and `RiskPredictionRequest` / `RiskPredictionResponse`.
+
+Q37. What is training data?
+1. Direct Answer: Training data is the 80% subset of historical records used by
+   Scikit-learn to learn preprocessing statistics and model coefficients.
+2. Simple Explanation: Like a textbook with solved practice problems—the model
+   studies the training rows to figure out which features increase or decrease
+   scores.
+3. How It Relates to ScorePredict: Module 1 trains on 5,284 records (`X_tr_prod`);
+   Module 2 trains on 316 stratified records (`X_train`).
+
+Q38. What is testing data?
+1. Direct Answer: Testing data is the held-out 20% subset reserved strictly for
+   evaluating how accurately the trained model generalizes to unseen students.
+2. Simple Explanation: Testing data acts like the final unseen exam—if we
+   evaluated a model on the same rows it trained on, we wouldn't know if it
+   merely memorized them.
+3. How It Relates to ScorePredict: 1,322 rows in Module 1; 79 stratified rows
+   (26 At Risk, 53 Pass) in Module 2.
+
+Q39. Why do we split data instead of training on 100% of records?
+1. Direct Answer: Splitting into train and test sets provides an honest,
+   unbiased estimate of performance on new unseen data and helps detect
+   overfitting.
+2. Simple Explanation: Anyone can get a great score memorizing answers to study
+   questions they already saw. An unseen test split proves the model actually
+   learned generalizable patterns.
+3. How It Relates to ScorePredict: Performed via `train_test_split(...,
+   test_size=0.2, random_state=42)` in both `preprocess.py` files (plus
+   `stratify=y` for Module 2).
+
+Q40. Why is stratified splitting (`stratify=y`) used in Module 2?
+1. Direct Answer: Because the UCI risk dataset is imbalanced (32.91% at risk)
+   and small (395 rows), stratified splitting guarantees both train and test sets
+   keep the exact same ~32.9% failure ratio.
+2. Simple Explanation: Without stratification on 395 rows, a random 20% test
+   split might accidentally get too few or too many failing students, distorting
+   evaluation metrics.
+3. How It Relates to ScorePredict: Implemented in `split_risk_dataset()` inside
+   `backend/risk_model/preprocess.py` line 64.
+
+Q41. Why is data preprocessing necessary?
+1. Direct Answer: Raw data often contains impossible values, inconsistent text
+   labels, mismatched feature scales, or special delimiters that break or bias
+   mathematical models if fed directly.
+2. Simple Explanation: For example, Attendance ranges 60–100 while Tutoring
+   ranges 0–8, and Categorical fields contain text like "High"—algorithms need
+   clean numbers on comparable scales.
+3. How It Relates to ScorePredict: `preprocess.py` removes the `Exam_Score =
+   101` error, checks category validity, reads `;` in UCI CSV, scales numbers,
+   and encodes text categories.
+
+Q42. What are missing values, and did your datasets have any?
+1. Direct Answer: Missing values (nulls/NaNs) occur when records lack an entry
+   for an attribute; in our selected features across both datasets, zero missing
+   values exist after validation.
+2. Simple Explanation: We audited nulls explicitly in `load_and_validate_data`.
+   Although 3 unused columns in DS1 (`Teacher_Quality`: 78,
+   `Parental_Education_Level`: 90, `Distance_from_Home`: 67) had nulls, none of
+   our 8 selected features or `Exam_Score` had a single missing entry.
+3. How It Relates to ScorePredict: Stored transparently in
+   `model_metadata.json` under `cleaning_info.missing_values` (all 0).
+
+Q43. What are duplicate records and how did you check them?
+1. Direct Answer: Duplicate records are identical repeated rows that can bias
+   training weights or artificially inflate test accuracy if a copy appears in
+   both train and test splits; our audit found 0 full duplicates.
+2. Simple Explanation: Checking `df_raw.duplicated().sum()` ensures the same
+   student isn't counted twice in the dataset.
+3. How It Relates to ScorePredict: Audited in `backend/ml/preprocess.py` line 46
+   (`full_duplicates = 0`).
+
+Q44. How are categorical features encoded?
+1. Direct Answer: Text categories are converted into binary indicator columns
+   (0 or 1) using Scikit-learn's `OneHotEncoder(drop='first')` inside the
+   preprocessing pipeline.
+2. Simple Explanation: Linear and Logistic Regression only understand numbers,
+   not words like "Yes" or "High". One-hot encoding turns each category level into
+   a 0/1 switch, dropping one level as the baseline to avoid collinearity.
+3. How It Relates to ScorePredict: `Extracurricular_Activities` drops `'No'`;
+   `Access_to_Resources` and `Parental_Involvement` drop `'Low'`; UCI binary
+   features drop `'no'`.
+
+Q45. Why did you pass explicit `categories=...` and `drop='first'` to
+     `OneHotEncoder`?
+1. Direct Answer: Dropping one category prevents the dummy variable trap
+   (perfect multicollinearity), and explicit category lists lock the column
+   order consistently across training and inference.
+2. Simple Explanation: If "Low", "Medium", and "High" all get separate columns,
+   the third column is always predictable from the first two (if neither is 1,
+   the third must be 1), which destabilizes linear weights. Explicit ordering
+   also guarantees index 6 is always Medium and index 7 is always High.
+3. How It Relates to ScorePredict: Without `categories=[['No', 'Yes'], ...]`,
+   alphabetical sorting puts `'High'` before `'Low'`, making `'High'` the dropped
+   reference instead of `'Low'`! Explicit ordering makes `'Low'` the intuitive
+   reference tier.
+
+Q46. What is `StandardScaler`?
+1. Direct Answer: `StandardScaler` standardizes each numerical feature to have
+   mean 0 and standard deviation 1 using `z = (x - mean) / std` computed from
+   the training set.
+2. Simple Explanation: It converts variables with totally different units (like
+   Attendance % vs Sleep Hours) onto a common "standard deviations from average"
+   scale.
+3. How It Relates to ScorePredict: Allows direct comparison of feature weights
+   in Insights (e.g., Attendance coef 2.2908 vs Previous_Scores coef 0.6889
+   reflect standardized importance).
+
+Q47. What is data leakage and how did you prevent it?
+1. Direct Answer: Data leakage occurs when information from outside the
+   training split (such as test set means, medians, or future exam grades)
+   influences training or preprocessing, producing overly optimistic metrics.
+2. Simple Explanation: Imagine peeking at the test set's average attendance when
+   scaling or using a student's Period 2 exam score to "early-screen" end-of-
+   year failure—that cheats and fails in the real world.
+3. How It Relates to ScorePredict: We prevented leakage in three ways:
+   (a) Wrapping `StandardScaler` and `OneHotEncoder` inside `Pipeline` fit ONLY
+       on `X_train`;
+   (b) Computing frontend slider defaults (medians/modes/min/max) strictly from
+       `X_train` in `train.py`;
+   (c) Excluding `G1` and `G2` completely from Module 2 risk assessment.
+
+Q48. Why are the two datasets kept strictly separate?
+1. Direct Answer: Because Kaggle `StudentPerformanceFactors.csv` and UCI
+   `student-mat.csv` come from different populations, measure different
+   variables, and use completely incompatible grading scales (0–100 vs 0–20).
+2. Simple Explanation: Trying to merge them would require inventing fake values
+   for columns that don't exist in the other dataset (e.g., UCI has `failures`
+   and `absences`, whereas Kaggle has `Attendance %` and `Sleep_Hours`).
+3. How It Relates to ScorePredict: Kept separated into `backend/ml/` + `Predict.jsx`
+   and `backend/risk_model/` + `RiskAssessment.jsx`, with an explicit cross-module
+   banner on `/predict`.
+
+Q49. Why is `sep=';'` needed when loading UCI `student-mat.csv`?
+1. Direct Answer: The official UCI CSV file uses semicolons (`;`) rather than
+   commas (`,`) as column separators, so `pd.read_csv(csv_path, sep=';')` is
+   required to parse all 33 columns correctly.
+2. Simple Explanation: In many European datasets (Portugal), commas are decimal
+   separators, so CSV files use semicolons between fields. Without `sep=';'`,
+   Pandas reads the entire row as a single corrupted string column.
+3. How It Relates to ScorePredict: Implemented in line 26 of
+   `backend/risk_model/preprocess.py`.
+
+================================================================================
+CATEGORY E: MACHINE LEARNING FUNDAMENTALS (Q50 – Q64)
+================================================================================
+
+Q50. What is machine learning?
+1. Direct Answer: Machine learning is a subfield of artificial intelligence where
+   algorithms learn statistical patterns directly from data to make predictions
+   or decisions without being explicitly programmed with fixed if-else rules.
+2. Simple Explanation: Traditional programming takes Rules + Data -> Answers. ML
+   takes Data + Historical Answers -> learns a Model (Rules) -> predicts new
+   answers.
+3. How It Relates to ScorePredict: Both `LinearRegression` and
+   `LogisticRegression` fit mathematical weights from historical student records.
+
+Q51. What is supervised learning?
+1. Direct Answer: Supervised learning trains models on labeled examples where
+   every input feature vector has a known ground-truth output value (target).
+2. Simple Explanation: Like learning with an answer key—during training, the
+   algorithm checks its prediction against the known `Exam_Score` or `at_risk`
+   label and adjusts weights to minimize error.
+3. How It Relates to ScorePredict: Both Module 1 (target `Exam_Score`) and
+   Module 2 (target `at_risk`) are supervised learning tasks.
+
+Q52. What is unsupervised learning (and is it used in ScorePredict)?
+1. Direct Answer: Unsupervised learning discovers hidden structure (like
+   clusters or dimensionality reduction) in unlabeled data without a target
+   variable; it is NOT used in ScorePredict.
+2. Simple Explanation: In clustering (e.g., K-Means), there is no `Exam_Score`
+   column—you just group similar students together.
+3. How It Relates to ScorePredict: Because our project predicts known targets
+   (score out of 100 and pass/fail status), supervised learning is appropriate.
+
+Q53. What is regression?
+1. Direct Answer: Regression is a supervised learning task where the model
+   predicts a continuous numerical quantity.
+2. Simple Explanation: Instead of saying "Category A or B", regression predicts
+   how much—like predicting 67.25 marks, temperature, or house prices.
+3. How It Relates to ScorePredict: Used in Module 1 (`backend/ml/train.py`) to
+   predict continuous `Exam_Score`.
+
+Q54. What is classification?
+1. Direct Answer: Classification is a supervised learning task where the model
+   assigns inputs into discrete categories or classes.
+2. Simple Explanation: It answers "which group?"—spam vs not spam, or At Risk vs
+   Likely to Pass.
+3. How It Relates to ScorePredict: Used in Module 2 (`backend/risk_model/
+   train.py`) to classify students as `At Risk` (1) or `Likely to Pass` (0).
+
+Q55. What is the difference between regression and classification?
+1. Direct Answer: Regression predicts continuous numbers evaluated by error
+   distance (MAE, RMSE, R^2), whereas classification predicts discrete labels or
+   class probabilities evaluated by confusion-matrix metrics (Recall, F1, AUC).
+2. Simple Explanation: Being off by 1 mark (70 vs 71) is tiny in regression,
+   whereas classification turns a probability into a discrete bucket via a
+   threshold.
+3. How It Relates to ScorePredict: Module 1 runs Regression (R^2 = 0.7515,
+   MAE = 0.9097); Module 2 runs Binary Classification (Balanced Acc = 72.39%,
+   ROC-AUC = 0.7565).
+
+Q56. What is a machine learning model?
+1. Direct Answer: A machine learning model is the mathematical function (plus
+   learned parameters like intercepts, slopes, and scaling parameters) produced
+   after training on data.
+2. Simple Explanation: It is the "trained brain" stored inside `linear_model.pkl`
+   and `academic_risk_model.pkl` ready to take new inputs and output estimates.
+3. How It Relates to ScorePredict: Our `.pkl` files store full Scikit-learn
+   `Pipeline` models (preprocessor + estimator combined).
+
+Q57. What is training vs. inference?
+1. Direct Answer: Training is the offline learning phase where the model fits
+   parameters on training data (`model.fit`), whereas inference is the online
+   runtime phase where the saved model makes predictions (`model.predict`).
+2. Simple Explanation: You train the model once (offline in `train.py`), save it
+   to disk, and then FastAPI runs fast inference thousands of times per second
+   without retraining.
+3. How It Relates to ScorePredict: Training runs via `python -m backend.ml.train`;
+   inference runs inside `Predictor.predict()` when users move sliders.
+
+Q58. What is overfitting?
+1. Direct Answer: Overfitting occurs when a model memorizes random noise and
+   quirks in training data so tightly that training error is near zero, while
+   test performance on unseen data degrades badly.
+2. Simple Explanation: Like a student memorizing exact past exam wording without
+   understanding concepts—they fail when questions are slightly rephrased.
+3. How It Relates to ScorePredict: Linear and Logistic Regression have low
+   model complexity (only 10 parameters each), and K-fold CV confirms stable
+   generalization without severe overfitting.
+
+Q59. What is underfitting?
+1. Direct Answer: Underfitting occurs when a model is too simple or lacks key
+   predictive features to capture underlying patterns, performing poorly on BOTH
+   training and test data.
+2. Simple Explanation: Like trying to fit a flat horizontal line through sloped
+   data, or trying to predict exam marks without knowing tutoring or resources.
+3. How It Relates to ScorePredict: Our earlier 5-feature model suffered slight
+   underfitting (R^2 = 0.6584) due to omitting Tutoring_Sessions,
+   Access_to_Resources, and Parental_Involvement; adding them boosted R^2 to
+   0.7515.
+
+Q60. What is cross-validation and why did you use it?
+1. Direct Answer: Cross-validation splits training data into K equal folds,
+   iteratively training on K-1 folds and validating on the remaining fold to
+   test stability across different data subsets.
+2. Simple Explanation: Instead of relying on one lucky 80/20 split, 5-fold CV
+   tests the pipeline 5 times across rotated slices of the training data and
+   reports the mean and standard deviation.
+3. How It Relates to ScorePredict: Module 1 uses 5-fold `KFold` CV (`cv_r2_mean
+   = 0.6563`); Module 2 uses 5-fold `StratifiedKFold` CV (`cv_roc_auc =
+   0.6725`, `cv_balanced_accuracy = 0.6378`).
+
+Q61. Why is Module 1's 5-fold CV R^2 (0.6563) lower than its single test split
+     R^2 (0.7515)?
+1. Direct Answer: Individual folds can vary based on where rare extreme scores
+   (>85) land—for instance, if a fold contains a couple of extreme high-residual
+   outliers, R^2 in that fold drops, lowering the 5-fold average (std = 0.0646).
+2. Simple Explanation: Dataset 1 has 42 extreme high-score students (>80) that
+   are weakly explained by linear features. Depending on which fold holds those
+   outliers, R^2 fluctuates slightly around ~0.66–0.75.
+3. How It Relates to ScorePredict: Honestly stored and displayed in
+   `model_metadata.json` (`cv_r2_mean: 0.6563`, `cv_r2_std: 0.0646`).
+
+Q62. What is feature selection and how did you select features?
+1. Direct Answer: Feature selection chooses the most informative, non-leaking
+   inputs for prediction; we selected domain-relevant academic/lifestyle habits
+   in Module 1 and strictly pre-examination variables in Module 2.
+2. Simple Explanation: Instead of dumping all 20 Kaggle columns or all 33 UCI
+   columns blindly, we picked factors students and counselors can understand and
+   act upon, while blocking grade-leakage columns like G1 and G2.
+3. How It Relates to ScorePredict: Module 1 upgraded from 5 to 8 key factors;
+   Module 2 narrowed 33 columns down to 10 actionable pre-exam indicators.
+
+Q63. What is a Scikit-learn Pipeline and why is it good engineering practice?
+1. Direct Answer: A `Pipeline` chains preprocessing steps and the final ML
+   estimator into one atomic Python object so training and inference always execute
+   the exact same transformations in order.
+2. Simple Explanation: Without a Pipeline, you'd save the scaler, encoder, and
+   model separately and risk forgetting to scale an API request in production.
+   One `joblib.dump(pipeline)` packages everything safely together.
+3. How It Relates to ScorePredict: Both `linear_model.pkl` and
+   `academic_risk_model.pkl` are full Scikit-learn `Pipeline` objects.
+
+Q64. What is a DummyClassifier baseline and why did you include it?
+1. Direct Answer: `DummyClassifier(strategy='most_frequent')` is a naive
+   benchmark that always predicts the majority class ('Likely to Pass'), used
+   to prove our real classifier actually learns meaningful signal.
+2. Simple Explanation: If a dataset is 67% passing, a dumb model saying "Pass"
+   to everyone gets 67% raw accuracy while doing nothing useful. Comparing
+   against it shows Logistic Regression improves Balanced Accuracy from 50% to
+   72.39% and Recall from 0% to 73.08%.
+3. How It Relates to ScorePredict: Trained inside `backend/risk_model/train.py`
+   and displayed side by side on `/insights`.
+
+================================================================================
+CATEGORY F: MULTIPLE LINEAR REGRESSION (Q65 – Q80)
+================================================================================
+
+Q65. What is Linear Regression?
+1. Direct Answer: Linear Regression is a statistical and ML algorithm that
+   models the linear relationship between one or more input features and a
+   continuous target using a straight line (or hyperplane).
+2. Simple Explanation: In 1 feature (`y = mx + b`), it fits the best straight
+   line passing closest to all data points.
+3. How It Relates to ScorePredict: Forms the mathematical foundation of Module 1.
+
+Q66. What is Multiple Linear Regression?
+1. Direct Answer: Multiple Linear Regression extends simple linear regression to
+   two or more independent input variables predicting one continuous target.
+2. Simple Explanation: Instead of only looking at Study Hours alone, exam marks
+   depend simultaneously on Study Hours, Attendance, Previous Scores, Tutoring,
+   Resources, Parental Support, etc.
+3. How It Relates to ScorePredict: Module 1 fits Multiple Linear Regression
+   across 10 transformed inputs derived from 8 user features.
+
+Q67. Why did you use Multiple Linear Regression instead of a black-box neural
+     network or Random Forest for score prediction?
+1. Direct Answer: Multiple Linear Regression provides direct additive
+   interpretability—allowing exact decomposition of how each factor pushes the
+   score up or down—which aligns with academic explainability goals.
+2. Simple Explanation: With a deep neural network or tree ensemble, you can't
+   easily write a neat formula adding baseline + factor contributions to equal
+   the exact prediction. Linear Regression makes every mark transparent.
+3. How It Relates to ScorePredict: Enables `FactorChart.jsx` to show
+   "Baseline + Contributions = Reconstructed Score" cleanly to users.
+
+Q68. What is the mathematical equation of your Multiple Linear Regression model?
+1. Direct Answer: `y_hat = 64.6322 + 1.7417*z(Hours) + 2.2908*z(Attendance) +
+   0.6889*z(Previous) - 0.0131*z(Sleep) + 0.6002*z(Tutoring) + 0.5816*EC_Yes +
+   1.1323*Res_Med + 2.1027*Res_High + 0.9679*Par_Med + 2.0410*Par_High`, where
+   `z = (x - mean) / std`.
+2. Simple Explanation: Start from the baseline intercept (64.6322), standardize
+   each numerical value, multiply each scaled number or category flag by its
+   slope weight, and add them all together.
+3. How It Relates to ScorePredict: Verified directly from `model_metadata.json`
+   lines 110–138.
+
+Q69. What does the intercept (64.6322) physically mean in ScorePredict?
+1. Direct Answer: The intercept 64.6322 is the predicted Exam_Score when all 5
+   numerical features equal their training average (`z = 0`) AND all 3
+   categorical features equal their dropped reference level ('No' and 'Low').
+2. Simple Explanation: When Study Hours = 20.01, Attendance = 80.00%, Previous =
+   75.03, Sleep = 7.02, Tutoring = 1.49, Extracurricular = 'No', Resources =
+   'Low', and Parental = 'Low', all slopes drop to 0, leaving 64.6322.
+3. How It Relates to ScorePredict: Displayed in `FactorChart.jsx` as "Model
+   Baseline (Intercept): 64.63 pts".
+
+Q70. What are regression coefficients and what does the negative coefficient
+     (-0.0131) on Sleep_Hours mean?
+1. Direct Answer: Coefficients represent the expected point change in Exam_Score
+   per 1 standard deviation increase in a standardized variable (or category
+   switch vs baseline); Sleep_Hours (-0.0131) shows virtually zero linear link.
+2. Simple Explanation: -0.0131 marks per ~1.47 hours of sleep is tiny—almost
+   noise—meaning within the 4 to 10 hour dataset range, sleeping more doesn't
+   linearly raise exam scores by itself. Importantly, this is NOT saying sleep
+   hurts grades in real life!
+3. How It Relates to ScorePredict: Highlighted honestly in What-If Insights
+   and Insights Regression Coefficients table (`Negative`, `-0.0131`).
+
+Q71. How are regression coefficients learned during training?
+1. Direct Answer: Scikit-learn's `LinearRegression` uses Ordinary Least Squares
+   (OLS) via SVD/linear algebra to compute coefficients that minimize the sum of
+   squared residuals across all 5,284 training records.
+2. Simple Explanation: Think of measuring the vertical gap (error) between
+   actual scores and predicted scores, squaring those gaps, adding them up, and
+   mathematically picking the unique weights where total error is smallest.
+3. How It Relates to ScorePredict: Executed inside `pipe_production.fit(
+   X_tr_prod, y_tr_prod)` in `backend/ml/train.py`.
+
+Q72. How is the predicted score calculated step-by-step for a sample student?
+1. Direct Answer: Standardize the 5 numeric inputs with training mean/std,
+   encode the 3 categorical inputs as 0/1 flags, compute the dot product with
+   the 10 coefficients, and add the intercept 64.6322.
+2. Simple Explanation: Suppose a student has all training-mean numeric values
+   (`z=0`), plus `Extracurricular='Yes'` (+0.5816), `Resources='High'` (+2.1027),
+   and `Parental='High'` (+2.0410): `64.6322 + 0.5816 + 2.1027 + 2.0410 =
+   69.36` marks.
+3. How It Relates to ScorePredict: Calculated identically by both
+   `self.pipeline.predict(input_df)` and contribution summation in `predictor.py`.
+
+Q73. Why is feature scaling used in Linear Regression?
+1. Direct Answer: While scaling does not change OLS predictions or R^2, it
+   places all numerical coefficients on a comparable standardized scale so users
+   can accurately judge relative feature importance.
+2. Simple Explanation: Without scaling, a 1-unit change in Attendance (1%) vs a
+   1-unit change in Tutoring (1 session) looks artificially distorted. Scaling to
+   standard deviations lets us compare Attendance (+2.29) directly against Study
+   Hours (+1.74) and Tutoring (+0.60).
+3. How It Relates to ScorePredict: Implemented via `StandardScaler()` in
+   `build_preprocessor()`, powering the Insights coefficient comparison table.
+
+Q74. Why are categorical variables one-hot encoded rather than mapped 0, 1, 2?
+1. Direct Answer: One-hot encoding lets Low->Medium and Medium->High have
+   separate step sizes learned from data instead of forcing them to be strictly
+   equal, and avoids arbitrary numerical ordering.
+2. Simple Explanation: Notice in our trained model, Access_to_Resources Low->Med
+   adds `+1.1323`, while Med->High adds `2.1027 - 1.1323 = +0.9704`! Ordinal
+   0/1/2 encoding would force identical jumps.
+3. How It Relates to ScorePredict: Uses `OneHotEncoder(drop='first')` in
+   `backend/ml/preprocess.py`.
+
+Q75. What is "regression to the mean"?
+1. Direct Answer: It is the statistical phenomenon where Ordinary Least Squares
+   predictions naturally pull toward the population average when extreme outcomes
+   in the data are influenced by unmeasured noise or variance.
+2. Simple Explanation: In DS1, average Exam_Score is 67.23 and 99%+ of scores
+   cluster tightly (std = 3.87). Since OLS minimizes squared error across all
+   students, it stays cautious about predicting extreme 90s unless every input
+   feature aligns strongly.
+3. How It Relates to ScorePredict: Explains why `max_prediction_observed` across
+   dataset records is 79.27 while actual dataset max is 100.
+
+Q76. Why does Module 1 rarely or struggle to predict scores above 80 or 85?
+1. Direct Answer: Because only 42 out of 6,606 students (0.64%) actually scored
+   above 80 in the dataset, those few high scores are weakly predicted by the
+   8 features alone, and the linear ceiling with maximum inputs is 84.73.
+2. Simple Explanation: Even if you push every slider to maximum (`Hours=44,
+   Attendance=100, Previous=100, Sleep=4, Tutoring=8, High/High/Yes`), the
+   mathematical ceiling of the 8-feature equation is `84.73` marks—so scores of
+   90+ are impossible for this linear model.
+3. How It Relates to ScorePredict: Verified and reported transparently via
+   `high_score_analysis` in `model_metadata.json` (`theoretical_ceiling: 84.73`)
+   and displayed on `/insights`.
+
+Q77. Can Linear Regression theoretically predict values below 0 or above 100?
+1. Direct Answer: Yes, mathematically Linear Regression is unbounded along the
+   real number line, though within valid dataset bounds our model stays inside
+   roughly 52 to 85 marks.
+2. Simple Explanation: A straight line extends infinitely in both directions; if
+   someone fed negative hours or attendance = 500%, raw linear math could cross
+   0 or 100.
+3. How It Relates to ScorePredict: Pydantic (`schemas.py`) enforces valid slider
+   bounds on the API, while `predictor.py` clamps `[0, 100]` for `rounded_score`
+   and `ScoreGauge.jsx` display.
+
+Q78. What are the key assumptions and limitations of Linear Regression?
+1. Direct Answer: It assumes linear additive relationships, homoscedasticity
+   (constant error variance), low multicollinearity among predictors, and
+   captures correlation rather than causality.
+2. Simple Explanation: Linear models cannot bend into curves or learn feature
+   synergies automatically (for example, studying 44 hrs/week with 4 hrs sleep
+   might hurt performance non-linearly, which OLS treats additively).
+3. How It Relates to ScorePredict: Listed in `model_limitations` inside
+   `backend/app/predictor.py` and rendered at the bottom of `Insights.jsx`.
+
+Q79. What does "grouped feature contribution" mean in FactorChart?
+1. Direct Answer: Since categorical variables with 3 levels produce two dummy
+   columns (e.g., Resources_Medium and Resources_High), we sum their individual
+   contributions back under one clean label (`Access to Educational Resources`).
+2. Simple Explanation: Showing users two separate rows for "Resources Medium"
+   and "Resources High" is confusing when only one is active. Grouping gives 8
+   clear bars matching the 8 form inputs!
+3. How It Relates to ScorePredict: Implemented in `backend/app/predictor.py`
+   lines 140–150 (`transformed[6]*coefs[6] + transformed[7]*coefs[7]`).
+
+Q80. Which feature has the strongest standardized influence in Module 1?
+1. Direct Answer: `Attendance` has the largest positive standardized linear
+   coefficient (`+2.2908` per standard deviation), followed by High
+   `Access_to_Resources` (`+2.1027` vs Low) and High `Parental_Involvement`
+   (`+2.0410` vs Low).
+2. Simple Explanation: Attendance shifts scores more per standard deviation than
+   even Weekly Study Hours (`+1.7417`) or Previous Scores (`+0.6889`).
+3. How It Relates to ScorePredict: Visible both in `model_metadata.json` and
+   sorted at the top of the `Insights.jsx` regression coefficients table.
+
+================================================================================
+CATEGORY G: LOGISTIC REGRESSION AND ACADEMIC RISK (Q81 – Q97)
+================================================================================
+
+Q81. What is Logistic Regression?
+1. Direct Answer: Logistic Regression is a supervised binary classification
+   algorithm that estimates the probability of a binary event (like At Risk vs
+   Likely to Pass) by passing a linear weighted sum through the sigmoid curve.
+2. Simple Explanation: Instead of predicting a mark like 67.5 directly, it
+   outputs a confidence probability between 0% and 100% that a student belongs
+   to the target class (`at_risk = 1`).
+3. How It Relates to ScorePredict: Powers Module 2 inside `backend/risk_model/`.
+
+Q82. Why is Logistic Regression used for classification instead of Linear
+     Regression?
+1. Direct Answer: Linear Regression predicts unbounded numbers (which can fall
+   below 0 or above 1) and is distorted by extreme points, whereas Logistic
+   Regression maps outputs cleanly into valid `[0, 1]` probabilities optimized
+   via log-loss.
+2. Simple Explanation: Probabilities must lie between 0% and 100%. Logistic
+   Regression guarantees that every input produces a valid probability score.
+3. How It Relates to ScorePredict: Allows RiskAssessment.jsx to show a clean
+   0%–100% Risk Meter compared directly against a 45% threshold.
+
+Q83. What is the sigmoid function?
+1. Direct Answer: The sigmoid function `sigma(z) = 1 / (1 + e^(-z))` is an S-
+   shaped mathematical curve that squashes any real number `z` from
+   `(-infinity, +infinity)` smoothly into `(0, 1)`.
+2. Simple Explanation: Very negative logits map close to 0 probability, `z = 0`
+   maps to exactly 0.50 (50%), and large positive logits map close to 1.0 (100%).
+3. How It Relates to ScorePredict: Executed automatically inside
+   `self.pipeline.predict_proba(input_df)[0][1]` in `backend/risk_model/predictor.py`.
+
+Q84. What is the main difference between Linear Regression and Logistic
+     Regression?
+1. Direct Answer: Linear Regression outputs continuous numerical values using
+   OLS loss, whereas Logistic Regression outputs binary class probabilities in
+   `(0, 1)` via the sigmoid function using binary cross-entropy (log-loss).
+2. Simple Explanation: Linear fits a straight line for numeric marks; Logistic
+   fits an S-curve for yes/no probability screening.
+3. How It Relates to ScorePredict: Linear runs Module 1 (`/predict`), Logistic
+   runs Module 2 (`/risk/predict`).
+
+Q85. What is a decision threshold and why did you choose 0.45 instead of 0.50?
+1. Direct Answer: A decision threshold is the probability cutoff above which a
+   model classifies a sample as positive (`At Risk`); we set `0.45` (45%) to
+   increase Recall (catching more struggling students early).
+2. Simple Explanation: Normally classification cuts off at 50%. By lowering the
+   bar slightly to 45%, borderline students (e.g., 47% probability) get flagged
+   for supportive tutoring instead of being ignored.
+3. How It Relates to ScorePredict: Defined in `train.py` (`threshold=0.45`) and
+   enforced in `RiskPredictor.predict()` (`risk_probability >= 0.45`).
+
+Q86. What is a False Positive in your academic risk module?
+1. Direct Answer: A False Positive happens when the model flags a student as
+   "At Risk" (probability >= 0.45), even though the student actually goes on to
+   pass (`G3 >= 10`).
+2. Simple Explanation: It is a "false alarm"—on our 79 test students, Logistic
+   Regression flagged 15 passing students as needing support (`FP = 15`).
+3. How It Relates to ScorePredict: Since the intervention is gentle tutoring or
+   a study schedule rather than punishment, false positives have very low harm.
+
+Q87. What is a False Negative in your academic risk module?
+1. Direct Answer: A False Negative happens when a genuinely failing student
+   (`G3 < 10`) is misclassified as "Likely to Pass" (probability < 0.45) and
+   misses early support.
+2. Simple Explanation: It is a "missed case". On our 79 test students, Logistic
+   Regression missed only 7 of 26 failing students (`FN = 7`), whereas the
+   Dummy baseline missed ALL 26 (`FN = 26`)!
+3. How It Relates to ScorePredict: Minimizing False Negatives is the top design
+   goal of Module 2.
+
+Q88. What is Precision?
+1. Direct Answer: Precision measures what fraction of students flagged as At Risk
+   were truly failing: `Precision = TP / (TP + FP)`.
+2. Simple Explanation: Out of everyone our warning bell rang for, how many
+   actually needed it? In Module 2's test set, `TP = 19` and `FP = 15`, so
+   `Precision = 19 / (19 + 15) = 19 / 34 = 0.5588` (55.88%).
+3. How It Relates to ScorePredict: Reported in `risk_metadata.json` and
+   `Insights.jsx`.
+
+Q89. What is Recall (Sensitivity)?
+1. Direct Answer: Recall measures what fraction of all genuinely failing students
+   the model successfully detected: `Recall = TP / (TP + FN)`.
+2. Simple Explanation: Out of all 26 students in the test set who actually
+   failed (`TP=19, FN=7`), our model caught 19 of them (`19 / 26 = 73.08%`).
+3. How It Relates to ScorePredict: Our top priority classification metric—73.08%
+   compared to 0.0% for DummyClassifier.
+
+Q90. What is F1 Score?
+1. Direct Answer: The F1 Score is the harmonic mean of Precision and Recall
+   (`2 * P * R / (P + R)`), balancing both catching failing students and avoiding
+   excessive false alarms.
+2. Simple Explanation: Unlike an ordinary average, the harmonic mean punishes
+   models that collapse either Precision or Recall to 0.
+3. How It Relates to ScorePredict: Logistic Regression achieves `F1 = 0.6333`,
+   compared to `0.0000` for DummyClassifier.
+
+Q91. Why is Recall more important than Precision for identifying at-risk
+     students?
+1. Direct Answer: Because the cost of a False Negative (failing to help a
+   struggling student before they fail a course) is much higher than the cost of
+   a False Positive (offering extra tutoring to a borderline passing student).
+2. Simple Explanation: Just like medical screening tests prefer extra follow-up
+   checks over missing a real illness, academic early warning prioritizes
+   catching struggling students first.
+3. How It Relates to ScorePredict: Achieved through BOTH
+   `class_weight='balanced'` during training and `decision_threshold=0.45`.
+
+Q92. What does `class_weight='balanced'` do in Logistic Regression?
+1. Direct Answer: It automatically assigns higher loss penalty weights to the
+   minority class (`at_risk = 1`, 32.91%) inversely proportional to class
+   frequency so the model doesn't favor the majority `Pass` class.
+2. Simple Explanation: Because 2 out of 3 students pass, an unweighted classifier
+   gets lazy and leans toward predicting Pass too often. Balancing tells the
+   optimizer: "getting a failing student wrong costs ~2x more than getting a
+   passing student wrong."
+3. How It Relates to ScorePredict: Configured in `backend/risk_model/train.py`
+   line 40: `LogisticRegression(random_state=42, class_weight='balanced',
+   max_iter=1000)`.
+
+Q93. How is a failing student defined in the UCI dataset?
+1. Direct Answer: In Portuguese secondary grading (0 to 20 scale), a final grade
+   `G3 < 10` represents academic failure (`at_risk = 1`), while `G3 >= 10` is a
+   passing grade (`at_risk = 0`).
+2. Simple Explanation: Below 50% (under 10 out of 20) fails the course; 130 out
+   of 395 UCI Math students scored `G3 < 10` (32.91%).
+3. How It Relates to ScorePredict: Binarized in `load_and_validate_risk_data()`
+   in `backend/risk_model/preprocess.py` line 30.
+
+Q94. Can the risk model guarantee that a flagged student will fail?
+1. Direct Answer: No—the model outputs an empirical probability estimate based on
+   historical patterns in 395 students, never a certainty or guarantee.
+2. Simple Explanation: Probability 70% means students with similar historical
+   traits failed 70% of the time in that cohort, while 30% still passed! Human
+   effort, mentoring, and life circumstances change outcomes.
+3. How It Relates to ScorePredict: Explicitly stated in `RiskPredictor.predict()`
+   via `disclaimer` and `result_headline = "Academic Support Recommended"`.
+
+Q95. Why are G1 and G2 excluded from Module 2's inputs?
+1. Direct Answer: G1 (first period grade) and G2 (second period grade) are
+   excluded so the model operates as a true early-warning screen BEFORE
+   mid-term grades exist, and to avoid near-trivial target leakage.
+2. Simple Explanation: Almost anyone can guess final grade G3 once you already
+   know G1 and G2—that doesn't help identify struggling students at the start of
+   a term when early interventions work best.
+3. How It Relates to ScorePredict: Enforced in `RISK_FEATURE_COLUMNS` inside
+   `backend/risk_model/preprocess.py` and explained in `Insights.jsx` and UI
+   subtext.
+
+Q96. Why is G3 used to construct the target variable?
+1. Direct Answer: Because G3 in the UCI Student Performance dataset is the
+   official final year-end examination grade determining course pass/fail.
+2. Simple Explanation: G1 and G2 are interim period checkpoints; G3 is the final
+   course outcome out of 20 marks.
+3. How It Relates to ScorePredict: Used solely to create `at_risk = (G3 < 10)`
+   during preprocessing; G3 is strictly removed from inputs and `/risk/random-
+   profile`.
+
+Q97. Why does `schoolsup_yes` (receiving school extra support) have a positive
+     odds ratio of 2.32 (labeled "Increases Risk") in `risk_metadata.json`?
+1. Direct Answer: In observational school data, schools assign extra support
+   (`schoolsup='yes'`) specifically to students who are ALREADY struggling—so
+   receiving it signals existing difficulty (confounding/selection bias), not
+   that tutoring causes failure!
+2. Simple Explanation: Just as people taking hospital medicine have higher
+   illness rates than people not taking medicine—the medicine didn't make them
+   sick; being sick is why they got the medicine!
+3. How It Relates to ScorePredict: Directly observed in `risk_metadata.json`
+   (`schoolsup_yes` coef `+0.8424`, OR `2.3219`), while our recommendation logic
+   in `predictor.py` smartly checks `if schoolsup == 'no'` to suggest seeking
+   school support!
+
+================================================================================
+CATEGORY H: MODEL EVALUATION (Q98 – Q110)
+================================================================================
+
+Q98. What is MAE (Mean Absolute Error)?
+1. Direct Answer: MAE is the average absolute difference between predicted and
+   actual values (`mean(|y - y_hat|)`), measured directly in exam marks.
+2. Simple Explanation: Our production MAE of `0.9097` means that on average,
+   the model's exam score prediction is within less than 1 mark (+/- 0.91 pts)
+   of the true score on the test set!
+3. How It Relates to ScorePredict: Computed in `backend/ml/evaluate.py`,
+   improved 31.3% from 1.3242 (baseline) down to 0.9097 (production).
+
+Q99. What is MSE (Mean Squared Error)?
+1. Direct Answer: MSE is the average of squared prediction errors
+   (`mean((y - y_hat)^2)`), which heavily penalizes larger prediction mistakes.
+2. Simple Explanation: Squaring errors amplifies outliers (off by 5 counts as
+   25, while off by 1 counts as 1), measured in squared marks.
+3. How It Relates to ScorePredict: Production MSE = `3.2857` (improved from
+   `4.5179` in the 5-feature baseline).
+
+Q100. What is RMSE (Root Mean Squared Error)?
+1. Direct Answer: RMSE is the square root of MSE (`sqrt(MSE)`), restoring the
+   error unit back to exam marks while still giving extra weight to large
+   errors.
+2. Simple Explanation: Because MSE is in "marks squared", taking its square root
+   gives an error number in normal marks (`RMSE = 1.8127 pts`). Notice RMSE
+   (1.81) > MAE (0.91) because a few extreme high-score students in the test set
+   have larger residuals.
+3. How It Relates to ScorePredict: Displayed on `Home.jsx` and `Insights.jsx`.
+
+Q101. What is R^2 (Coefficient of Determination)?
+1. Direct Answer: R^2 measures the proportion of total variance in the target
+   variable (`Exam_Score`) explained by the regression model, computed as
+   `1 - (SS_residual / SS_total)`.
+2. Simple Explanation: An R^2 of `0.7515` means our 8 input features explain
+   75.15% of why students' scores vary around the dataset mean, leaving ~24.85%
+   due to unmeasured factors or random variation.
+3. How It Relates to ScorePredict: Improved from `0.6584` (5 features) to
+   `0.7515` (8 features).
+
+Q102. Why must you NEVER call R^2 "prediction accuracy"?
+1. Direct Answer: Accuracy applies only to classification (% of exact class
+   matches), whereas R^2 measures variance explained on a continuous scale and
+   can even be negative—calling R^2 "75% accuracy" is technically wrong.
+2. Simple Explanation: Regression outputs decimals like 67.42, which almost
+   never match integer labels like 67 identically, so "% exact match" makes no
+   sense. Variance explained (R^2) and error distance (MAE/RMSE) are the right
+   metrics.
+3. How It Relates to ScorePredict: All UI labels and docs strictly call R^2
+   "R^2 Score" or "Explained Variance Ratio", never "accuracy".
+
+Q103. What does a negative R^2 mean?
+1. Direct Answer: A negative R^2 means the model's predictions have MORE squared
+   error than a trivial dummy baseline that just guesses the constant mean
+   score for every student (`SS_res > SS_tot`).
+2. Simple Explanation: Predicting the dataset average 67.23 for everyone gives
+   R^2 = 0. Getting negative R^2 means your model is actively worse than guessing
+   the average!
+3. How It Relates to ScorePredict: Our positive test R^2 = 0.7515 proves huge
+   explanatory gain over predicting the mean.
+
+Q104. What is a confusion matrix?
+1. Direct Answer: A confusion matrix is a 2x2 table comparing actual classes
+   against predicted classes, breaking results down into True Negatives (TN),
+   False Positives (FP), False Negatives (FN), and True Positives (TP).
+2. Simple Explanation: Instead of hiding mistakes in one single number, it shows
+   exactly which students were caught vs missed.
+3. How It Relates to ScorePredict: On the 79 UCI test students (Module 2):
+   Logistic Regression -> TN=38, FP=15, FN=7, TP=19;
+   DummyClassifier -> TN=53, FP=0, FN=26, TP=0. (Both matrices rendered on
+   `/insights`!)
+
+Q105. What is ROC-AUC?
+1. Direct Answer: ROC-AUC (Area Under the Receiver Operating Characteristic
+   Curve) measures a classifier's ability to rank positive (At Risk) samples
+   higher than negative (Pass) samples across ALL possible probability
+   thresholds (0.5 = random guessing, 1.0 = perfect separation).
+2. Simple Explanation: If you pick one random failing student and one random
+   passing student, `ROC-AUC = 0.7565` means there is a 75.65% chance our
+   Logistic Regression model assigns a higher failure probability to the failing
+   student!
+3. How It Relates to ScorePredict: `0.7565` vs `0.5000` random/Dummy baseline.
+
+Q106. What is PR-AUC and Brier Score in your `risk_metadata.json`?
+1. Direct Answer: PR-AUC (`0.6141` vs `0.3291` baseline) measures Precision vs
+   Recall trade-offs focusing on the minority At-Risk class, while Brier Score
+   (`0.2006` vs `0.3291` baseline) measures probability calibration error.
+2. Simple Explanation: Lower Brier Score means predicted probabilities (like
+   70% risk) closely match true observed frequencies; higher PR-AUC means good
+   precision/recall even under class imbalance.
+3. How It Relates to ScorePredict: Computed inside `backend/risk_model/evaluate.py`
+   using `average_precision_score` and `brier_score_loss`.
+
+Q107. What is Balanced Accuracy and why is it better than normal Accuracy here?
+1. Direct Answer: Balanced Accuracy is the arithmetic mean of Sensitivity (TP
+   rate = 73.08%) and Specificity (TN rate = 38/53 = 71.70%), equally weighting
+   both classes despite class imbalance (`(0.7308 + 0.7170)/2 = 72.39%`).
+2. Simple Explanation: In our test set (53 Pass, 26 At Risk), predicting "Pass"
+   for everybody scores 67.1% raw accuracy while failing 100% of at-risk
+   students! Balanced Accuracy gives that useless Dummy model exactly `50.00%`
+   (like flipping a coin), whereas Logistic Regression earns `72.39%`.
+3. How It Relates to ScorePredict: Featured prominently on `Insights.jsx` as the
+   headline classification metric.
+
+Q108. How do you compare two models fairly in your project?
+1. Direct Answer: By evaluating both candidate models on the exact same
+   train/test split (`random_state=42`, identical preprocessing protocol) across
+   multiple complementary error/classification metrics and cross-validation.
+2. Simple Explanation: We didn't change the test set when upgrading Module 1
+   from 5 to 8 features, and we tested DummyClassifier vs Logistic Regression on
+   the exact same 79 held-out UCI students.
+3. How It Relates to ScorePredict: Coded directly inside `backend/ml/train.py`
+   and `backend/risk_model/train.py`.
+
+Q109. How do you know if your models are overfitting?
+1. Direct Answer: By comparing held-out test metrics and 5-fold cross-validation
+   scores against training behavior; low-variance linear models with only 10
+   learned weights do not overfit thousands/hundreds of rows badly, though UCI
+   (n=316 train) shows mild variance between CV (0.6378 Bal Acc) and test split
+   (0.7239 Bal Acc).
+2. Simple Explanation: Checking 5 rotated CV folds shows whether performance is
+   stable across slices or depends on one lucky split. Notice reporting the
+   lower 5-fold CV score (`0.6378` Bal Acc, `0.6725` ROC-AUC) honestly in
+   `risk_metadata.json` prevents exaggerating performance on a small 395-row
+   dataset!
+3. How It Relates to ScorePredict: Both `cv_r2_mean` (Module 1) and
+   `cross_validation_5fold` (Module 2) are exported and verifiable.
+
+Q110. Why does the UCI test set have higher Balanced Accuracy (72.39%) than
+      the 5-fold CV on training data (63.78%)?
+1. Direct Answer: Because the UCI dataset is quite small (395 total, 79 test,
+   only 26 test positives), sampling variation between splits causes normal
+   fluctuation—every single student flip changes metrics by ~3.8%!
+2. Simple Explanation: With only 26 failing students in the test split, catching
+   2 more or fewer students swings recall noticeably. That's why we report BOTH
+   the 79-student holdout metrics and the more conservative 5-fold CV averages!
+3. How It Relates to ScorePredict: Both sets of numbers live inside
+   `backend/risk_model/models/risk_metadata.json`.
+
+================================================================================
+CATEGORY I: PROJECT IMPLEMENTATION (Q111 – Q124)
+================================================================================
+
+Q111. How is each machine learning model saved?
+1. Direct Answer: Each trained Scikit-learn `Pipeline` is saved as a binary
+   `.pkl` file using `joblib.dump()`, paired with a human-readable `.json`
+   metadata file storing coefficients, ranges, and evaluation stats.
+2. Simple Explanation: `joblib` serializes the Python object graph (preprocessor
+   + estimator) to disk, while JSON stores light configuration so FastAPI
+   doesn't have to inspect binary internals for `/metadata`.
+3. How It Relates to ScorePredict: `backend/models/linear_model.pkl` +
+   `model_metadata.json` and `backend/risk_model/models/academic_risk_model.pkl`
+   + `risk_metadata.json`.
+
+Q112. What is a pickle (`.pkl`) file?
+1. Direct Answer: A pickle file is a serialized byte-stream representation of a
+   Python object saved on disk so it can be restored back into memory later with
+   its exact structure and learned weights intact.
+2. Simple Explanation: Think of it like freezing a running Python `Pipeline`
+   object into a file so Uvicorn can thaw and reuse it instantly at startup.
+3. How It Relates to ScorePredict: Generated during `train.py` and loaded via
+   `joblib.load()` in `backend/app/predictor.py` and `backend/risk_model/
+   predictor.py`.
+
+Q113. How are the models loaded at runtime?
+1. Direct Answer: Both `Predictor` and `RiskPredictor` singletons load their
+   `.pkl` and `.json` files on initialization, reinforced by FastAPI's `@asynccontextmanager lifespan` startup hook calling `predictor_instance.load_model()`.
+2. Simple Explanation: When FastAPI starts, the models are already sitting in
+   RAM before the first HTTP request arrives, making API calls super fast, and
+   `is_ready()` checks availability for `/health` and `/risk/health`.
+3. How It Relates to ScorePredict: Implemented in `backend/app/main.py`,
+   `backend/app/predictor.py`, and `backend/risk_model/predictor.py`.
+
+Q114. How does the prediction API work?
+1. Direct Answer: FastAPI receives a JSON POST payload, validates fields with
+   Pydantic, routes it to the appropriate predictor class, runs Scikit-learn
+   inference on an ordered single-row DataFrame, and returns structured JSON.
+2. Simple Explanation: If anything fails validation, FastAPI returns HTTP 422;
+   if inference fails, `routes.py` raises HTTP 500 with error details; if valid,
+   it returns predictions, contributions, and what-if items with HTTP 200.
+3. How It Relates to ScorePredict: Defined across `backend/app/routes.py`
+   (which is mounted at both `""` and `"/api"` in `main.py`).
+
+Q115. What happens step-by-step after a user adjusts a slider in React?
+1. Direct Answer: `onChange` updates `formData` state immediately so the slider
+   thumb and purple track fill move smoothly, clears any pending timer, waits
+   250ms (`debounceTimerRef`), then fires `POST /predict` and updates UI cards
+   once resolved (ignoring stale responses via `latestInputsRef`).
+2. Simple Explanation: Wait—why debounce 250ms? Because dragging a slider from
+   20 to 35 triggers 15 intermediate steps in half a second! Debouncing avoids
+   flooding FastAPI with 15 redundant calls and only sends the resting value.
+3. How It Relates to ScorePredict: Implemented in `frontend/src/pages/Predict.jsx`
+   lines 20–83 and `SliderInput.jsx`.
+
+Q116. How are the dynamic slider fills implemented without getting stuck at 100%?
+1. Direct Answer: `SliderInput.jsx` computes `fillPercentage = ((numVal -
+   numMin) / (numMax - numMin)) * 100` dynamically and styles the track with a
+   CSS `linear-gradient` splitting primary purple and border gray at that exact
+   percentage, initialized with training medians rather than max bounds.
+2. Simple Explanation: Earlier sliders looked 100% filled because defaults were
+   set to max values and track CSS was static. Pulling real training medians
+   from `/metadata` and applying inline `linear-gradient` keeps thumb and bar
+   perfectly synchronized.
+3. How It Relates to ScorePredict: Implemented in
+   `frontend/src/components/SliderInput.jsx` lines 17–53.
+
+Q117. How are feature contributions calculated mathematically?
+1. Direct Answer: We call `preprocessor.transform(input_df)[0]` to obtain the 10
+   transformed values, multiply each by `regressor.coef_[i]`, and sum related
+   dummies for 3-level categories so `intercept + sum(contributions) ==
+   predicted_score`.
+2. Simple Explanation: It breaks down a single black-box dot product into 8
+   readable point shifts—positive shifts grow right in purple, negative shifts
+   grow left in crimson.
+3. How It Relates to ScorePredict: Implemented in `backend/app/predictor.py`
+   lines 84–153 and visualized in `FactorChart.jsx`.
+
+Q118. How is What-If analysis implemented?
+1. Direct Answer: It is genuine counterfactual model inference—`Predictor.predict()`
+   creates 8 copies of the student's current inputs, perturbs one factor at a
+   time within dataset bounds, runs `self.pipeline.predict()`, and reports the
+   exact score difference.
+2. Simple Explanation: Nothing is hardcoded or approximated! If a student is
+   already at max Attendance (e.g., 98%, where +5% exceeds 100%), it safely
+   marks `is_applicable: False` ("Maximum boundary reached").
+3. How It Relates to ScorePredict: Implemented in `backend/app/predictor.py`
+   lines 162–416 and displayed in `WhatIfInsights.jsx`.
+
+Q119. How does "Generate Random" work and how do you avoid cheating?
+1. Direct Answer: Clicking "Generate Random" calls `POST /random-profile` (8F),
+   `POST /risk/random-profile` (UCI Risk), or `POST /experimental/random-profile`
+   (Additional 4F), which samples 1 valid row from the corresponding CSV and
+   returns ONLY the input features (explicitly stripping `Exam_Score`, `G3`,
+   and audit metadata like `record_id` / `split_role`), so the UI sends those
+   features back through live inference like any user input.
+2. Simple Explanation: It never peeks at or copies the true exam mark from the
+   CSV! It simply fills in a realistic student profile (using `step={0.1}` on 4F
+   Attendance and Hours_Studied for precision) and predicts freshly.
+3. How It Relates to ScorePredict: Implemented in `sample_random_profile()` in
+   `backend/app/predictor.py`, `backend/risk_model/predictor.py`, and
+   `backend/experimental/predict.py`, wired via `client.js` helpers.
+
+Q120. How does the "Reset" button work?
+1. Direct Answer: Clicking "Reset" clears any debounce timer, restores all 8 (or
+   10) form fields directly back to `metadata.input_defaults` (the training-set
+   medians and modes), and runs a fresh prediction immediately.
+2. Simple Explanation: It does NOT reset sliders to 0 or maximum values—it
+   restores the realistic median student profile derived from the training split.
+3. How It Relates to ScorePredict: `handleResetDefaults()` in `Predict.jsx` and
+   `RiskAssessment.jsx`.
+
+Q121. How is academic risk calculated and translated into recommendations?
+1. Direct Answer: `RiskPredictor.predict()` computes `predict_proba()[0][1]`,
+   compares against `0.45`, sets constructive status headlines, and invokes
+   rule-based `generate_recommendations()` checking modifiable risk conditions
+   (failures > 0, absences >= 10, studytime == 1, missing support/internet).
+2. Simple Explanation: Combining ML probability screening with transparent domain
+   rules turns an abstract risk score like 65% into concrete next steps (like
+   math tutoring, 30–45 min study blocks, or campus lab access).
+3. How It Relates to ScorePredict: Implemented in `backend/risk_model/
+   predictor.py` lines 58–164.
+
+Q122. Why is Insights data cached on the backend (`self.insights_cache`)?
+1. Direct Answer: Computing groupby curves, full correlation matrices, and score
+   bin counts across 6,606 rows takes extra Pandas compute, so caching the static
+   result after the first `/insights` call makes subsequent page visits instant.
+2. Simple Explanation: Since historical CSV datasets don't change per click,
+   computing analytics once and storing `self.insights_cache` saves CPU time on
+   repeated refreshes.
+3. How It Relates to ScorePredict: `get_insights()` in `backend/app/predictor.py`
+   lines 429–602.
+
+Q123. What did you fix when the Insights page rendered blank and `run.bat`
+      threw `. was unexpected at this time`?
+1. Direct Answer: In `run.bat`, replacing nested parenthesized CMD blocks and
+   UTF-8 dashes with linear `goto` labels and `if errorlevel 1` fixed the batch
+   parser crash; in `Insights.jsx`, aligning mismatched keys (`actual_gt_80_count`,
+   `r2_score`, `bin_range`) and adding `ErrorBoundary.jsx` fixed the React crash.
+2. Simple Explanation: Insights crashed because the frontend tried reading
+   `high_score_analysis.actual_counts.above_80` when the backend actually sends
+   `high_score_analysis.actual_gt_80_count`! Adding null-coalescing (`??`) plus
+   `ErrorBoundary` ensures clean rendering.
+3. How It Relates to ScorePredict: Verified across `run.bat`, `Insights.jsx`,
+   `App.jsx`, and `ErrorBoundary.jsx`.
+
+Q124. How do you run the complete application from scratch?
+1. Direct Answer: On Windows, simply run `.\run.bat` (or double-click it), or
+   manually install requirements, run `python -m backend.ml.train` &
+   `python -m backend.risk_model.train`, start Uvicorn on port 8000, and start
+   Vite (`npm run dev`) on port 5173.
+2. Simple Explanation: `run.bat` checks Python/Node, auto-trains missing `.pkl`
+   models, auto-installs missing `node_modules`, opens two server windows, and
+   launches the browser.
+3. How It Relates to ScorePredict: Defined in root `run.bat` and documented in
+   `README.md`.
+
+================================================================================
+CATEGORY J: LIMITATIONS AND FUTURE SCOPE (Q125 – Q132)
+================================================================================
+
+Q125. What are the main limitations of ScorePredict?
+1. Direct Answer: Both models reflect statistical correlation rather than
+   causality; Module 1 assumes linear additivity on a narrow score band (55–100,
+   mean 67.23); and Module 2 is trained on a small Portuguese secondary school
+   cohort (n=395 from 2008).
+2. Simple Explanation: Because the datasets lack university grading dynamics,
+   mental health, exam difficulty, or non-linear interactions, predictions are
+   analytical estimates rather than universal truth.
+3. How It Relates to ScorePredict: Disclosed in `/insights` (`model_limitations`),
+   `WhatIfInsights`, `RiskAssessment.jsx`, and `README.md`.
+
+Q126. Can your model work directly for every college without changes?
+1. Direct Answer: No—an engineering college's curriculum, attendance policy,
+   and grading distribution (e.g., internal + end-sem out of 100 or CGPA) differ
+   from both the Kaggle dataset and 2008 Portuguese secondary math schools.
+2. Simple Explanation: Think of our deployed `.pkl` models as calibrated to
+   their source populations. Deploying at our college requires collecting local
+   student data and retraining the exact same pipelines.
+3. How It Relates to ScorePredict: Highlighted in Population Context cards on
+   `RiskAssessment.jsx` and `README.md` Section 7.
+
+Q127. Why is external validation required before institutional adoption?
+1. Direct Answer: Because high performance on an internal 20% test split from the
+   same dataset does not guarantee generalization across different campuses,
+   teaching styles, or academic years (domain shift).
+2. Simple Explanation: Testing on new cohorts from a different college or future
+   batch checks whether relationships like tutoring or absences still hold up.
+3. How It Relates to ScorePredict: Part of honest academic limitations & future
+   work.
+
+Q128. Can machine learning predictions be biased?
+1. Direct Answer: Yes—models absorb historical biases, selection effects, and
+   skew present in their training datasets (such as higher risk weights on
+   older students or school-support recipients).
+2. Simple Explanation: In our UCI model, `age` (+0.3504, OR 1.42) and
+   `schoolsup` (+0.8424, OR 2.32) increase predicted risk because older students
+   in secondary classes had often repeated grades and struggling students got
+   support. Without domain interpretation, blind use could unfairly stereotype
+   students.
+3. How It Relates to ScorePredict: This is why we emphasize human-in-the-loop
+   review and educational disclaimers.
+
+Q129. Can this model replace teachers or academic counselors?
+1. Direct Answer: No—it is strictly a decision-support screening and exploratory
+   tool, never an automated replacement for human academic judgment.
+2. Simple Explanation: A model cannot know if a student missed classes due to
+   family bereavement or illness, nor can an equation replace personalized
+   mentorship.
+3. How It Relates to ScorePredict: `RiskAssessment.jsx` explicitly reminds
+   users that teachers and students should review underlying circumstances before
+   acting.
+
+Q130. How could local college student data improve ScorePredict?
+1. Direct Answer: Local college records (internal quiz scores, lab attendance,
+   LMS activity, genuine local pass/fail outcomes) would eliminate domain shift
+   and allow one unified college-specific pipeline with realistic score spread.
+2. Simple Explanation: Because our pipelines live cleanly inside `preprocess.py`
+   and `train.py`, swapping in local CSVs automatically recalibrates means,
+   medians, scalers, and weights.
+3. How It Relates to ScorePredict: Easily supported by updating `FEATURE_COLUMNS`
+   and retraining.
+
+Q131. Why didn't you include `Teacher_Quality`, `Motivation_Level`, etc. in
+      Model 1 even though they exist in `StudentPerformanceFactors.csv`?
+1. Direct Answer: Several unused columns contained missing values (`Teacher_Quality`:
+   78 nulls, `Parental_Education_Level`: 90, `Distance_from_Home`: 67) or added
+   subjective survey clutter, whereas the selected 8 features achieved zero
+   missing values and 0.7515 R^2 cleanly.
+2. Simple Explanation: Choosing 8 clean, actionable, non-null inputs keeps the
+   UI usable without overwhelming users with 20 sliders while still capturing
+   strong predictive variance.
+3. How It Relates to ScorePredict: Documented in `backend/ml/preprocess.py`.
+
+Q132. What technical improvements can be made in the future?
+1. Direct Answer: Benchmarking non-linear algorithms (Gradient Boosting / Random
+   Forest / Ridge), adding SHAP explainability, persistent database logging for
+   advisors, batch CSV upload screening, and automated Pytest/Vitest CI tests.
+2. Simple Explanation: Adding authentication and batch CSV upload lets a faculty
+   mentor upload an entire class roster of 60 students at once instead of moving
+   sliders one student at a time.
+3. How It Relates to ScorePredict: Natural extension onto the existing FastAPI
+   `APIRouter` and Scikit-learn architecture.
+
+================================================================================
+CATEGORY K: TRICKY EXAMINER QUESTIONS (Q133 – Q145)
+================================================================================
+
+Q133. If Linear Regression already predicts numerical marks out of 100, why did
+      you even need Logistic Regression?
+1. Direct Answer: Because Linear Regression was trained on `StudentPerformanceFactors.csv`,
+   which literally contains ZERO records below 55 marks—so the regression model
+   has never seen a failing student and cannot learn what academic failure
+   looks like!
+2. Simple Explanation: Machine learning models can only learn patterns present
+   in their training data. Trying to screen failing students (<50) using a
+   dataset whose minimum exam score is 55 is statistically invalid. Adding UCI
+   Mathematics data (32.91% failing) with Logistic Regression solved that gap
+   honestly.
+3. How It Relates to ScorePredict: Verified empirically—DS1 has `<50: 0` and
+   `<55: 0` across 6,606 rows, whereas DS2 has `130` failing students out of 395.
+
+Q134. Why didn't you simply combine both CSV datasets into one big CSV file and
+      train a single super-model?
+1. Direct Answer: Because the two datasets measure completely incompatible
+   features (e.g., Kaggle has Sleep_Hours and 0–100 exam marks; UCI has past
+   failures, school absences count, and 0–20 Portuguese math grades)—combining
+   them would require inventing fake values and corrupt both models.
+2. Simple Explanation: Merging incompatible tables forces massive imputation
+   distortion and population mixing (domain mismatch). Keeping Module 1 and
+   Module 2 separate respects data science integrity.
+3. How It Relates to ScorePredict: Explicitly highlighted as an architectural
+   principle across `README.md`, `Insights.jsx`, and `Predict.jsx`.
+
+Q135. Why couldn't your original 5-feature model identify failing students or
+      scores above 80?
+1. Direct Answer: For failing students, zero scores under 55 exist in DS1; for
+   high scores above 80, the 5-feature model lacked tutoring and support
+   factors (theoretical ceiling 79.61, max observed 77.03), and only 0.64% of
+   dataset scores exceed 80.
+2. Simple Explanation: OLS pulls predictions toward the 67.23 mean when scores
+   above 80 lack strong predictors. Upgrading to 8 features raised the
+   theoretical ceiling to 84.73, though observed dataset profiles still max out
+   at 79.27 because extreme 80+ outliers remain rare and noisy in DS1.
+3. How It Relates to ScorePredict: Logged transparently in `model_metadata.json`
+   under `high_score_analysis` and `model_comparison`.
+
+Q136. Look at your Insights page: it says `theoretical_ceiling = 84.73`, yet
+      `predicted_gt_80_count = 0` across dataset rows. Isn't that a contradiction?
+1. Direct Answer: Not at all! `predicted_gt_80_count = 0` measures how many of
+   the actual 6,606 historical student profiles received predictions > 80 (max
+   observed was 79.27), whereas `theoretical_ceiling = 84.73` proves that a
+   hypothetical optimal combination of valid inputs inside the domain grid DOES
+   exceed 80!
+2. Simple Explanation: No single real row in DS1 happened to simultaneously hit
+   44 study hours, 100% attendance, 100 previous score, 8 tutoring sessions,
+   High resources, High parental involvement, Yes extracurriculars, and 4 sleep
+   hours. `compute_theoretical_ceiling()` tests all valid combinations to find
+   the exact mathematical upper bound of the 8-feature hyperplane.
+3. How It Relates to ScorePredict: Implemented cleanly in
+   `compute_theoretical_ceiling()` inside `backend/ml/train.py` lines 22–44.
+
+Q137. In `compute_theoretical_ceiling()`, why did line 23 pick `sleep_best = 4.0`
+      instead of 10.0?! Are you recommending students sleep only 4 hours?
+1. Direct Answer: Haha, definitely not as human advice! Because the learned
+   regression weight on `Sleep_Hours` is slightly negative (`-0.0131`),
+   mathematically maximizing the linear equation requires setting `Sleep_Hours`
+   to its lower bound (4.0) rather than upper bound (10.0)—though the difference
+   is tiny (~0.05 pts total).
+2. Simple Explanation: `compute_theoretical_ceiling()` finds the mathematical
+   extremum of the fitted equation within slider boundaries. It highlights why
+   correlation weights must never be treated blindly as health advice!
+3. How It Relates to ScorePredict: `sleep_best = 4.0 if coef_dict.get(
+   'Sleep_Hours', 0.0) < 0 else 10.0` in `backend/ml/train.py` line 23.
+
+Q138. Look closely at `ScoreGauge.jsx` vs `backend/app/predictor.py`: `ScoreGauge`
+      legend shows "Lower Score Range: 50 – 59", while `classify_score()` in
+      `predictor.py` marks scores `< 55.0` as `'Outside Observed Training Range'`.
+      Why is there a small boundary difference between 50 and 55?
+1. Direct Answer: Because the actual minimum `Exam_Score` in the cleaned dataset
+   is `55.0`, `predictor.py` strictly marks anything below `55.0` as outside
+   the observed training range (`< 55.0`), whereas the simplified visual UI
+   legend shows broad round decade bands (`50–59`, `< 50 or > 100`).
+2. Simple Explanation: Noticing small implementation nuances like that shows I
+   genuinely know the code! Backend uses exact empirical min (`55.0`) so it
+   flags extrapolation below observed training data immediately.
+3. How It Relates to ScorePredict: `backend/app/predictor.py` line 64 (`if
+   score < 55.0 or score > 100.0`) vs `ScoreGauge.jsx` line 120.
+
+Q139. How do you guarantee zero data leakage when computing slider defaults like
+      medians and modes?
+1. Direct Answer: Both `train.py` scripts compute min, max, mean, median, std,
+   and categorical modes strictly on `X_train` (`X_tr_prod` and `X_train`),
+   NEVER on the combined dataframe or `X_test`.
+2. Simple Explanation: Look at `risk_metadata.json` (`input_defaults.activities
+   = "no"`): across all 395 UCI rows, `'yes'` is slightly more frequent, yet on
+   the 316 training split `'no'` is the mode! That proves defaults truly come
+   only from `X_train`.
+3. How It Relates to ScorePredict: `backend/ml/train.py` lines 114–129 and
+   `backend/risk_model/train.py` lines 99–145.
+
+Q140. What happens when an API caller submits a value outside the training
+      range, e.g., `Hours_Studied = 48.0` or `absences = 90`?
+1. Direct Answer: Pydantic allows slightly wider physical limits in schemas
+   (`Hours_Studied <= 50.0`, `absences <= 100`) so API calls don't break on
+   plausible edge cases, while the React UI restricts sliders strictly to
+   observed training bounds (`1–44` and `0–75`) to prevent extrapolation.
+2. Simple Explanation: Direct API clients can still test slightly wider bounds
+   safely without breaking types, while interactive UI users stay anchored inside
+   valid training intervals where linear assumptions remain best calibrated.
+3. How It Relates to ScorePredict: Compare `schemas.py` (`le=50.0`, `le=100`)
+   against `Predict.jsx` (`studyRanges.min`/`max` = `1`/`44`) and
+   `RiskAssessment.jsx` (`min={0} max={75}`).
+
+Q141. Why is a high R^2 (like 0.7515) not a guarantee that individual student
+      predictions are always accurate?
+1. Direct Answer: R^2 measures global variance explained across a population,
+   not worst-case error for outliers; individual predictions can still miss by
+   several marks (`RMSE = 1.8127 > MAE = 0.9097`) if unmeasured factors drive a
+   student's score.
+2. Simple Explanation: Suppose a student with great attendance falls ill during
+   exam week and scores 58 when the model predicted 71—individual noise and
+   unobserved events create large single-case residuals even with 0.75 R^2.
+3. How It Relates to ScorePredict: Reflected in RMSE being nearly double MAE,
+   plus rare actual scores of 95–100 that the model cannot hit.
+
+Q142. How do you know your risk model truly generalizes beyond memorizing the
+      316 training rows?
+1. Direct Answer: First, it achieved 72.39% Balanced Accuracy and 0.7565 ROC-AUC
+   on 79 stratified unseen test students; second, 5-fold Stratified Cross-
+   Validation across the 316 training rows still achieved 0.6725 ROC-AUC and
+   60.58% recall, vastly beating the 50% Dummy baseline.
+2. Simple Explanation: Checking BOTH held-out test metrics and 5-fold CV proves
+   the 10 logistic weights capture real predictors (like prior failures OR=1.87
+   and higher education ambition OR=0.59) rather than noise.
+3. How It Relates to ScorePredict: Exported in `risk_metadata.json` (`evaluation`).
+
+Q143. Why is the decision threshold (`0.45`) so critical in Logistic Regression?
+1. Direct Answer: Logistic Regression natively outputs continuous probabilities
+   between 0 and 1; the decision threshold determines the exact Precision-vs-
+   Recall operating point converting probability into an actionable alert.
+2. Simple Explanation: Raising threshold to 0.80 yields very high precision but
+   misses almost all failing students (terrible recall). Lowering to 0.20 flags
+   everyone (100% recall, terrible precision/alert fatigue). Tuning to 0.45 with
+   balanced weights achieves a strong sweet spot: 73.08% recall and 55.88%
+   precision.
+3. How It Relates to ScorePredict: Explicitly parameterized in `evaluate.py`,
+   `train.py`, and `RiskPredictor.predict()`, and drawn below the risk progress
+   bar in `RiskAssessment.jsx`.
+
+Q144. What was the biggest technical engineering challenge in building
+      ScorePredict?
+1. Direct Answer: Diagnosing why the initial regression pipeline never predicted
+   failing students or 80+ scores, then fixing it scientifically through data
+   diagnostics—upgrading features (5 -> 8) and building an independent UCI risk
+   module—without resorting to data merging or synthetic score inflation.
+2. Simple Explanation: On top of ML diagnostics, ensuring exact mathematical
+   consistency (`Intercept + Contributions == Prediction` across grouped multi-
+   level one-hot encodings) and fixing subtle runtime bugs (insights schema
+   mismatches and Windows CMD batch parsing) required careful full-stack
+   debugging.
+3. How It Relates to ScorePredict: Evident across `backend/app/predictor.py`,
+   `backend/risk_model/`, `Insights.jsx`, and `run.bat`.
+
+Q145. What would you improve first if given six more months to work on this
+      project?
+1. Direct Answer: Collect longitudinal semester data from our own college across
+   multiple academic batches, perform temporal validation (train on past batch,
+   test on next batch), benchmark regularized/tree models (Ridge, XGBoost + SHAP),
+   and add batch CSV class screening for faculty advisors.
+2. Simple Explanation: Real-world local institutional validation + batch cohort
+   screening would turn ScorePredict from a single-student academic project into
+   a live college mentoring portal.
+3. How It Relates to ScorePredict: Builds cleanly on existing `Pipeline`,
+   FastAPI `APIRouter`, and React dashboard patterns without breaking design.
+
+================================================================================
+CATEGORY L: ADDITIONAL 4-FEATURE MODEL & SYNTHETIC INTEGRATION (Q146 – Q153)
+================================================================================
+
+Q146. Why does ScorePredict have an "Additional 4-Feature Model" alongside the
+      Standard 8-Feature Model?
+1. Direct Answer: Because Kaggle `StudentPerformanceFactors.csv` has zero scores
+   below 55, we ran a controlled experiment integrating 400 synthetic Statistics
+   Quest (`student_scores`) records containing 27 scores below 55 across the
+   4 shared features—kept isolated under `backend/experimental/` and accessible
+   via a clean switcher on `/predict` so production 8-feature behavior stays
+   completely unchanged.
+2. Simple Explanation: Instead of overwriting our strong 8-feature model (`R^2
+   = 0.7515`), we created a side-by-side 4-feature option (`4-FEATURE` /
+   `MULTI-DATASET`) to test synthetic data augmentation honestly.
+3. How It Relates to ScorePredict: Implemented in `backend/experimental/`,
+   `/experimental/*` routes, and `ExperimentalPredictorPanel.jsx`.
+
+Q147. Which 4 features were harmonized, and why were 4 production features
+      excluded?
+1. Direct Answer: Only genuinely compatible attributes (`Previous_Scores` <-
+   `prior_score`, `Attendance` <- `attendance_pct`, `Hours_Studied` <-
+   `study_hours_week`, and binary `has_tutoring`) were mapped. Unavailable
+   columns (`Sleep_Hours`, `Extracurricular_Activities`, `Access_to_Resources`,
+   and `Parental_Involvement`) are excluded cleanly—never filled with random
+   values or averages.
+2. Simple Explanation: Inventing missing sleep or resource values for 400
+   external students would corrupt machine learning validity.
+3. How It Relates to ScorePredict: Enforced in `backend/experimental/
+   data_loader.py` and `preprocessing.py` (`EXPERIMENTAL_FEATURES`).
+
+Q148. Why did you coarsen `Tutoring_Sessions` into binary `has_tutoring` (0/1)?
+1. Direct Answer: Statistics Quest provides only a boolean `tutoring` flag
+   (True/False) with no monthly session frequency count, whereas Kaggle records
+   integer sessions (0–8). Coarsening Kaggle's `Tutoring_Sessions > 0` into `1`
+   avoids fabricating fake session frequencies, even though it discards dosage
+   granularity.
+2. Simple Explanation: If dataset B only knows "yes/no" for tutoring, guessing
+   exact session counts would mean making up data.
+3. How It Relates to ScorePredict: `has_tutoring` is validated with a custom
+   `@field_validator` in `ExperimentalPredictionRequest` accepting exact `bool`
+   or integer `0/1` and verified by our 3F vs 4F tutoring ablation.
+
+Q149. How did you prevent data leakage when merging 6,606 Kaggle rows and 400
+      Statistics Quest rows?
+1. Direct Answer: The 6,606 Kaggle rows retain the exact 80:20 split
+   (`5,284` train / `1,322` test, `random_state=42`) bit-for-bit, while the 400
+   Statistics Quest rows undergo an independent stratified 80:20 split on
+   `Exam_Score < 55` (`320` train with `22 < 55` / `80` test with `5 < 55`).
+   `StandardScaler` pipelines fit solely on active `X_train` splits, and the
+   `100`-SQ ablation samples strictly inside the 320-row SQ training pool.
+2. Simple Explanation: Both test sets (`1,322` Kaggle and `80` SQ) stay locked
+   away separately so zero test knowledge leaks into training or scaling.
+3. How It Relates to ScorePredict: Recorded via `split_role` in
+   `data/processed/student_scores_experimental_merged.csv` and asserted in
+   `backend/tests/test_experimental.py::test_leakage_free_splits_and_subsampling`.
+
+Q150. Did synthetic data augmentation improve score predictions below 55 marks?
+1. Direct Answer: No—it delivered an honest negative scientific result. Adding
+   320 Statistics Quest rows (`Model C`) degraded untouched Kaggle test R^2 from
+   `0.6653` (Model B Kaggle 4F baseline) down to `0.6045` (`MAE 1.3052 -> 1.4927`)
+   and actually worsened error on the 5 held-out synthetic `<55` test rows
+   (`MAE 10.5551 -> 12.3474`, minimum predicted score `62.88` vs target `<55`).
+2. Simple Explanation: Adding mismatched synthetic records pulled the global
+   intercept up (`67.41`) and blurred predictions rather than fixing `<55` marks.
+3. How It Relates to ScorePredict: Quantitative ablation results for Model A,
+   Model B, Model D (`100-SQ`), Model C (`320-SQ`), and the 3-feature ablation
+   are stored in `evaluation_diagnostics.json` and documented in `docs/
+   Dataset_Integration_Report.md`.
+
+Q151. Why did `Model C` fail to generalize across both Kaggle and Statistics
+      Quest despite matching feature units?
+1. Direct Answer: Covariate shift and incompatible domain relationships—Kaggle
+   `Hours_Studied` averages `20.01 hrs/week` across general subjects while
+   Statistics Quest `study_hours_week` averages `4.81 hrs/week` for single-
+   subject grade-11 math, and SQ heavily weights `prior_score` (`+0.6/pt`)
+   whereas Kaggle weights `Attendance` much more strongly. Plus `94.3%`
+   (`5,284 / 5,604`) of pooled weight came from Kaggle.
+2. Simple Explanation: Even when two columns share a unit label ("hours/week"),
+   their real distributions and relationships can still conflict.
+3. How It Relates to ScorePredict: Documented in `experimental_metadata.json`
+   (`provenance_and_caveats`, `limitations`) and rendered in the UI `Dataset &
+   Validation Note`.
+
+Q152. How does "Generate Random" work inside the Additional 4-Feature panel?
+1. Direct Answer: Clicking `Generate Random` calls `fetchExperimentalRandomProfile()`
+   -> `POST /experimental/random-profile` -> `ExperimentalPredictor.
+   sample_random_profile()`, which samples 1 row from
+   `student_scores_experimental_merged.csv`, returns only the 4 harmonized
+   inputs rounded cleanly (`Previous_Scores`, `Attendance`, `Hours_Studied` to
+   1 decimal place; integer `has_tutoring`), updates sliders (`step={0.1}` on
+   `Attendance` & `Hours_Studied`), and triggers `POST /experimental/predict`.
+2. Simple Explanation: Just like Model 1 and Model 2, it generates realistic test
+   profiles across the merged cohort without leaking `Exam_Score` or `split_role`.
+3. How It Relates to ScorePredict: Defined in `ExperimentalRandomProfileResponse`
+   (`schemas.py`), `routes.py`, `client.js`, and `ExperimentalPredictorPanel.jsx`.
+
+Q153. How is the Additional 4-Feature pipeline tested automatically?
+1. Direct Answer: `backend/tests/test_experimental.py` runs 5 `pytest` tests
+   checking raw source CSV integrity, canonical harmonization rules, exact bit-
+   for-bit Kaggle split preservation and leakage-free SQ splits, metric parity
+   with `experimental_metadata.json` and untouched production `0.7515` R^2, plus
+   all 3 `/experimental/*` OpenAPI routes, Pydantic ValidationErrors, and live
+   endpoint handlers.
+2. Simple Explanation: One command (`python -m pytest backend/tests/
+   test_experimental.py -v`) confirms zero production regressions and valid 4F APIs.
+3. How It Relates to ScorePredict: Verified alongside `npm run build` (`vite`)
+   and live Uvicorn HTTP `200` probes.
+================================================================================

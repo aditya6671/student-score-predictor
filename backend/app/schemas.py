@@ -1,5 +1,5 @@
 from typing import List, Dict, Any, Union, Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 class PredictionRequest(BaseModel):
     Hours_Studied: float = Field(..., ge=0.0, le=50.0, description="Hours studied per week")
@@ -160,3 +160,34 @@ class RiskHealthResponse(BaseModel):
     status: str
     model_loaded: bool
     version: str
+
+class ExperimentalPredictionRequest(BaseModel):
+    Previous_Scores: float = Field(..., ge=0.0, le=100.0, description="Previous examination score out of 100")
+    Attendance: float = Field(..., ge=0.0, le=100.0, description="Attendance percentage")
+    Hours_Studied: float = Field(..., ge=0.0, le=50.0, description="Weekly study hours")
+    has_tutoring: Union[bool, int] = Field(..., description="Boolean or 0/1 indicating whether student receives tutoring")
+
+    @field_validator('has_tutoring', mode='before')
+    @classmethod
+    def validate_has_tutoring(cls, value):
+        if isinstance(value, bool):
+            return int(value)
+        if isinstance(value, int) and value in (0, 1):
+            return value
+        raise ValueError("has_tutoring must be a boolean or integer 0/1")
+
+class ExperimentalPredictionResponse(BaseModel):
+    predicted_score: float
+    raw_predicted_score: float
+    was_clipped: bool
+    model: str
+    model_version: str
+    experimental: bool
+    features_used: List[str]
+    disclaimer: str
+
+class ExperimentalRandomProfileResponse(BaseModel):
+    Previous_Scores: float
+    Attendance: float
+    Hours_Studied: float
+    has_tutoring: int

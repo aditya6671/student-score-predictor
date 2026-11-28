@@ -1,0 +1,337 @@
+================================================================================
+SCORE PREDICT — QUICK VIVA REVISION SHEET (LAST-MINUTE STUDY GUIDE)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. ELEVATOR PITCHES (MEMORIZE THESE!)
+--------------------------------------------------------------------------------
+
+[30-SECOND INTRODUCTION]
+"ScorePredict is a full-stack machine learning application built with Python,
+Scikit-learn, FastAPI, and React to analyze student academic performance. It
+uses two independent models: an 8-feature Multiple Linear Regression model
+that predicts exam scores out of 100 and explains exact factor contributions,
+and a Logistic Regression model trained on the UCI Mathematics dataset that
+screens early academic failure risk and recommends targeted support actions."
+
+[1-MINUTE EXPLANATION]
+"In traditional academics, struggling students are often identified only after
+exam results are published. ScorePredict addresses this using two separate,
+explainable machine learning modules. Module 1 takes 8 academic and lifestyle
+factors—such as study hours, attendance, tutoring, and resource access—and uses
+Multiple Linear Regression on 6,606 cleaned records to predict examination scores
+with an R^2 of 0.7515 and MAE under 1 mark (0.9097), complete with live
+What-If analysis and grouped factor charts. Because that dataset has zero
+scores below 55, we added Module 2 using Class-Weighted Logistic Regression on
+395 UCI Mathematics records (where 32.9% of students fail, G3 < 10). By
+excluding interim grades G1 and G2 and using a 0.45 threshold, Module 2 catches
+73.08% of at-risk students early and pairs risk scores with actionable support
+recommendations."
+
+[2-MINUTE EXPLANATION]
+"ScorePredict is a dual-module educational analytics web application engineered
+from raw data cleaning through production API deployment.
+1. Architecture & Why Two Models: Originally we started with a 5-feature Linear
+   Regression model on Kaggle's Student Performance Factors dataset. Through
+   data analysis, we found two real limitations: missing tutoring/support
+   features limited predictions, and zero records scored under 55 marks—so the
+   regression model could never learn what failing students look like. Rather
+   than merging incompatible datasets, we systematically upgraded Module 1 to 8
+   features and added a separate UCI-based Module 2 for risk screening.
+2. Module 1 (Score Predictor): Wrapped inside a leakage-free Scikit-learn
+   Pipeline (StandardScaler + OneHotEncoder drop='first' + LinearRegression),
+   trained on 5,284 rows and tested on 1,322 rows. Test R^2 jumped from 0.6584
+   to 0.7515 and MAE improved by 31.3% (1.3242 -> 0.9097). On the React
+   dashboard, every prediction mathematically reconstructs Baseline (64.6322) +
+   Contributions, and 8 What-If cards compute real model inference shifts.
+3. Module 2 (Academic Risk Screening): Trained on 395 UCI Mathematics students
+   using 10 pre-exam indicators (excluding G1/G2). Class-weighted Logistic
+   Regression at threshold 0.45 achieves 72.39% Balanced Accuracy, 73.08% Recall
+   (19/26 failing students caught), and 0.7565 ROC-AUC—beating a Dummy
+   majority baseline (50% Balanced Acc, 0% Recall).
+4. Engineering & Delivery: FastAPI with 21 Pydantic schemas validates 12 REST
+   endpoints (9 production + 3 isolated Additional 4-Feature endpoints), React +
+   Vite renders interactive controls and Recharts analytics, and run.bat launches
+   both servers with one click on Windows.
+5. Controlled Synthetic Study (Additional 4-Feature Model): We tested merging
+   400 Statistics Quest synthetic rows (27 < 55) on 4 harmonized features
+   (`Previous_Scores`, `Attendance`, `Hours_Studied`, binary `has_tutoring`). It
+   degraded untouched Kaggle accuracy (R^2 0.6653 -> 0.6045; <55 MAE 10.56 ->
+   12.35), proving synthetic augmentation does not fix `<55` limits—so it stays
+   isolated behind the `Additional 4-Feature Model` switcher with Generate Random."
+
+--------------------------------------------------------------------------------
+2. PROBLEM STATEMENT & OBJECTIVES
+--------------------------------------------------------------------------------
+Problem Statement: Provide continuous, explainable exam score estimation and
+early pre-exam academic risk screening without merging incompatible datasets
+or using opaque black-box outputs.
+
+Core Objectives:
+1. Build leakage-free preprocessing + ML pipelines on two valid datasets.
+2. Upgrade score predictor from 5 to 8 features and measure baseline gains.
+3. Decompose score predictions mathematically (Baseline + Contributions = Total)
+   and run genuine What-If simulations.
+4. Build an ethical, grade-free (no G1/G2) early-warning risk classifier tuned
+   for high recall.
+5. Integrate into a responsive FastAPI + React full-stack web dashboard.
+
+--------------------------------------------------------------------------------
+3. TECHNOLOGY STACK AT A GLANCE
+--------------------------------------------------------------------------------
+- Python 3.10+   : Core ML & backend language
+- Pandas / NumPy : CSV cleaning, validation, groupby analytics, odds math
+- Scikit-learn   : ColumnTransformer, StandardScaler, OneHotEncoder, Pipeline,
+                   LinearRegression, LogisticRegression, DummyClassifier, CV
+- Joblib         : Model serialization (.pkl)
+- FastAPI        : REST API server + automatic /docs + CORS
+- Uvicorn        : ASGI web server (port 8000)
+- Pydantic       : Strict JSON schema & numeric boundary validation
+- React 18       : Interactive UI components & debounced slider state
+- React Router   : Multi-page client routing (/, /predict, /risk-assessment,
+                   /insights, /about)
+- Vite           : Fast frontend dev server (port 5173) & bundler
+- Recharts       : Insights histograms, correlation bars, bivariate lines
+- Lucide React   : UI icons
+- run.bat        : One-click Windows setup, auto-training, and server launcher
+
+--------------------------------------------------------------------------------
+4. DATASETS & SELECTED FEATURES SUMMARY
+--------------------------------------------------------------------------------
+DATASET 1: Kaggle Student Performance Factors (data/StudentPerformanceFactors.csv)
+- Records: 6,607 raw -> 6,606 cleaned (1 row pruned: Exam_Score = 101 outlier).
+- Missing values across selected features: 0 | Full duplicates: 0.
+- Train/Test Split: 5,284 train (80%) / 1,322 test (20%), random_state=42.
+- Target: Exam_Score (clean min=55, max=100, mean=67.23, std=3.87).
+- 8 Input Features:
+  * Numerical (5): Hours_Studied (1–44, med 20), Attendance (60–100%, med 80),
+    Previous_Scores (50–100, med 75), Sleep_Hours (4–10, med 7),
+    Tutoring_Sessions (0–8, med 1).
+  * Categorical (3): Extracurricular_Activities (Yes/No, mode Yes),
+    Access_to_Resources (Low/Med/High, mode Med), Parental_Involvement
+    (Low/Med/High, mode Med).
+
+DATASET 3 (Additional 4-Feature Study): Statistics Quest student_scores
+  (data/raw/statistics_quest_student_scores.csv, 400 rows, CC0-1.0, seed
+  20241022, 27 rows < 55) -> stratified 320 train / 80 test, merged with 5,284
+  Kaggle train into 7,006-row audit table (data/processed/
+  student_scores_experimental_merged.csv) across 4 harmonized features
+  (`Previous_Scores`, `Attendance`, `Hours_Studied`, binary `has_tutoring`).
+- Citation: Cortez, P. (2008), DOI: 10.24432/C5TG7T, sep=';'.
+- Records: 395 total, 395 cleaned (0 removed).
+- Train/Test Split: 316 train (80%) / 79 test (20%), stratified on y.
+- Target: at_risk = 1 if G3 < 10 else 0 -> 130 At Risk (32.91%), 265 Pass
+  (67.09%). G1 and G2 strictly excluded!
+- 10 Pre-Exam Features:
+  * Numeric/Ordinal (4): age (15–22, med 17), studytime (1–4, med 2),
+    failures (0–3, med 0), absences (0–75, med 4).
+  * Binary (6): schoolsup (no), famsup (yes), paid (no), activities (no in
+    train), higher (yes), internet (yes).
+
+--------------------------------------------------------------------------------
+5. BOTH ALGORITHMS & KEY EQUATIONS
+--------------------------------------------------------------------------------
+MODULE 1: Multiple Linear Regression (OLS)
+  z_j = (x_j - mean_j) / std_j
+  y_hat = 64.6322 + 1.7417*z(Hours) + 2.2908*z(Attendance) + 0.6889*z(Prev)
+        - 0.0131*z(Sleep) + 0.6002*z(Tutoring) + 0.5816*EC_Yes
+        + 1.1323*Res_Med + 2.1027*Res_High + 0.9679*Par_Med + 2.0410*Par_High
+
+MODULE 2: Logistic Regression (class_weight='balanced', threshold = 0.45)
+  z = 0.0746 + sum(beta_i * x_i)
+  P(At Risk | x) = 1 / (1 + exp(-z))
+  Decision: At Risk if P >= 0.45 else Likely to Pass
+  Odds Ratio: OR_i = exp(beta_i)
+  Top Risk Drivers:
+   - failures: +0.6279 (OR = 1.87x risk per failure unit)
+   - higher_yes: -0.5302 (OR = 0.59x, lowers risk ~41%)
+   - age: +0.3504 (OR = 1.42x), absences: +0.1070 (OR = 1.11x)
+   - schoolsup_yes: +0.8424 (OR = 2.32x — selection bias: struggling students
+     already get remedial support)
+
+--------------------------------------------------------------------------------
+6. ACTUAL VERIFIED MODEL RESULTS
+--------------------------------------------------------------------------------
+MODEL 1 (1,322 test samples):
+  5-Feature Baseline -> R^2 = 0.6584 | MAE = 1.3242 | RMSE = 2.1255 | CV R^2 = 0.5673
+  8-Feature Prod     -> R^2 = 0.7515 | MAE = 0.9097 | RMSE = 1.8127 | CV R^2 = 0.6563
+  Ceiling: Observed dataset max pred = 79.27 | Theoretical ceiling = 84.73
+
+MODEL 2 (79 stratified test samples: 26 At Risk, 53 Pass):
+  Dummy Baseline     -> Bal Acc = 50.00% | Recall = 0.00%  | F1 = 0.0000 | ROC-AUC = 0.5000
+                        Matrix: TN=53, FP=0, FN=26, TP=0
+  Logistic Reg (0.45)-> Bal Acc = 72.39% | Recall = 73.08% | Precision = 55.88% | F1 = 0.6333
+                        ROC-AUC = 0.7565 | PR-AUC = 0.6141 | Brier = 0.2006
+                        Matrix: TN=38, FP=15, FN=7, TP=19
+  5-Fold Stratified CV (316 train): CV Bal Acc = 0.6378 | CV ROC-AUC = 0.6725
+
+ADDITIONAL 4-FEATURE STUDY (1,322 Kaggle Test | 80 SQ Synthetic Test):
+  Kaggle 4F Baseline (Model B, 5,284 KAG) -> Kaggle R^2 = 0.6653 | MAE = 1.3052
+  100-SQ Ablation (Model D, 5,284+100 SQ) -> Kaggle R^2 = 0.6563 | MAE = 1.3346
+  320-SQ Main 4F (Model C, 5,284+320 SQ)  -> Kaggle R^2 = 0.6045 | MAE = 1.4927
+  SQ Holdout `<55` (n=5 synthetic): Model C MAE = 12.3474 vs Model B = 10.5551
+  (Proves pooling mismatched synthetic data degrades both domains!)
+
+--------------------------------------------------------------------------------
+7. LIMITATIONS & FUTURE SCOPE
+--------------------------------------------------------------------------------
+Limitations: Correlation != causation; linear additive assumptions; Kaggle
+distribution compressed (55–100, 0.64% > 80) causes regression to the mean;
+UCI sample small (395 students, 2008 Portugal); cannot replace teachers.
+Future Scope: Local college dataset retraining; non-linear models + SHAP;
+multi-batch temporal validation; faculty auth + batch CSV class screening.
+
+--------------------------------------------------------------------------------
+8. IMPORTANT DIFFERENCES I MUST REMEMBER
+--------------------------------------------------------------------------------
+1. Regression vs Classification:
+   - Regression predicts continuous numeric quantities (marks = 68.42).
+   - Classification predicts discrete class labels (At Risk vs Likely to Pass).
+
+2. Linear Regression vs Logistic Regression:
+   - Linear uses OLS line -> unbounded continuous value (`y_hat`).
+   - Logistic applies Sigmoid to linear score -> bounded probability in `(0, 1)`.
+
+3. Features vs Target:
+   - Features (X): Known inputs (8 factors in M1, 10 pre-exam indicators in M2).
+   - Target (y): Output being predicted (`Exam_Score` in M1, `at_risk` from G3 in M2).
+
+4. Training Data vs Testing Data:
+   - Training (80%): Used to learn weights, scaler stats, and slider defaults.
+   - Testing (20%): Locked away strictly to evaluate unseen generalization.
+
+5. MAE vs MSE vs RMSE:
+   - MAE: Average absolute error (easy to interpret: 0.91 marks).
+   - MSE: Squared average error (marks squared: 3.29; punishes large misses).
+   - RMSE: Square root of MSE (back in marks: 1.81; highlights outlier errors).
+
+6. R^2 vs Accuracy:
+   - R^2: Variance explained (0.7515) for REGRESSION. Never call it "accuracy"!
+   - Accuracy: % exact class matches for CLASSIFICATION (misleading if classes
+     are imbalanced—hence we use Balanced Accuracy, Recall, F1, and ROC-AUC).
+
+7. Precision vs Recall:
+   - Precision: Out of students flagged At Risk, how many truly failed (19/34 = 55.9%).
+   - Recall: Out of all truly failing students, how many we caught (19/26 = 73.1%).
+
+8. Actual Score vs Predicted Score:
+   - Actual: Ground truth from dataset (`Exam_Score` or `G3`) — NEVER returned
+     by `/random-profile` or `/risk/random-profile`.
+   - Predicted: Statistical estimate output by our `.pkl` pipeline.
+
+9. Risk Probability vs Guaranteed Failure:
+   - Risk Probability: Historical likelihood estimate (e.g., 65% similarity to
+     prior failing profiles) used to offer support.
+   - Guaranteed Failure: Does not exist in ML; human interventions change outcomes.
+
+10. The Two Different Datasets:
+    - DS1 (Kaggle StudentPerformanceFactors.csv): 6,606 rows, 0–100 scale, zero
+      failing records under 55 -> Module 1 Regression ONLY.
+    - DS2 (UCI student-mat.csv): 395 rows, `;` separated, 0–20 G3 scale, 32.9%
+      fail rate (<10) -> Module 2 Risk Classification ONLY. NEVER merged!
+
+--------------------------------------------------------------------------------
+9. TOP 20 MOST IMPORTANT VIVA Q&AS (QUICK RECALL)
+--------------------------------------------------------------------------------
+1. Why two ML models instead of one?
+   Because DS1 has zero scores below 55, so Linear Regression cannot learn
+   failure patterns. UCI DS2 has 32.91% failing students, enabling valid risk
+   classification without mixing incompatible datasets.
+
+2. Why did you exclude G1 and G2 in the risk model?
+   To act as a genuine early-warning tool BEFORE mid-term grades exist, and to
+   prevent near-target data leakage.
+
+3. How did you prevent data leakage?
+   StandardScaler/OneHotEncoder are inside Scikit-learn Pipelines fit only on
+   X_train, slider defaults come only from X_train, and G1/G2 are excluded.
+
+4. What happens mathematically when you predict a score?
+   Numeric inputs are z-scored (`(x-mean)/std`), categories are one-hot encoded
+   (`drop='first'`), multiplied by 10 coefficients, and added to intercept 64.6322.
+
+5. How did upgrading from 5 to 8 features help?
+   Added Tutoring_Sessions, Access_to_Resources, and Parental_Involvement; test
+   R^2 rose from 0.6584 to 0.7515, MAE dropped 31.3% (1.32 -> 0.91), and ceiling
+   rose from 79.61 to 84.73.
+
+6. Why doesn't Model 1 predict many scores above 80?
+   Only 0.64% (42 rows) in DS1 actually scored >80, and OLS regression-to-the-
+   mean pulls estimates toward the 67.23 mean; observed max is 79.27, ceiling 84.73.
+
+7. Why is Sleep_Hours weight -0.0131?
+   Tiny linear correlation near zero within 4–10 hrs in DS1; shows statistical
+   association, NOT that sleeping hurts grades.
+
+8. Why is schoolsup_yes Odds Ratio 2.32 in Logistic Regression?
+   Selection bias in observational data: schools give remedial support (`schoolsup`)
+   to students who are already struggling.
+
+9. Why use decision threshold 0.45 instead of 0.50?
+   Prioritizes Recall (catching 19/26 = 73.08% at-risk students) because missing
+   a struggling student is far worse than offering helpful extra tutoring.
+
+10. Why compare against DummyClassifier?
+    Dummy predicts "Pass" for everyone (67.1% raw accuracy, 50% balanced accuracy,
+    0% recall). Logistic Regression hits 72.39% balanced accuracy and 73.08%
+    recall—proving real predictive skill.
+
+11. What is R^2 = 0.7515 vs Accuracy?
+    75.15% of variance in Exam_Score is explained by the 8 features. It is NOT
+    "75.15% accuracy".
+
+12. Why use Balanced Accuracy instead of normal Accuracy in Module 2?
+    With 67.1% passing, normal accuracy rewards always guessing Pass; Balanced
+    Accuracy averages Sensitivity and Specificity equally.
+
+13. How are What-If insights calculated?
+    Real counterfactual model inference: backend clones inputs, tweaks 1 factor
+    inside dataset bounds, calls `pipeline.predict()`, and computes the delta.
+
+14. How do you ensure `Baseline + Contributions == Predicted Score`?
+    Multiply each preprocessed element (`preprocessor.transform()`) by its
+    coefficient and group 3-level dummy terms back under their parent feature.
+
+15. How does Generate Random avoid leaking the answer?
+    `sample_random_profile()` selects 1 CSV row across all 3 models
+    (`/random-profile`, `/risk/random-profile`, `/experimental/random-profile`)
+    and returns ONLY input features—never `Exam_Score`, `G3`, or `split_role`—
+    then React populates the controls (with 0.1 step precision for 4F
+    `Attendance` & `Hours_Studied`) and sends inputs to `/predict`.
+
+16. Why `drop='first'` in OneHotEncoder?
+    Avoids dummy variable trap (perfect multicollinearity) and anchors `'No'`/`'Low'`
+    as the baseline reference inside the intercept.
+
+17. How do you validate bad API requests?
+    FastAPI + Pydantic schemas enforce data types, Literal choices, and ge/le
+    numerical bounds, returning HTTP 422 before hitting the model.
+
+18. Why 250ms debounce on React sliders?
+    Keeps slider dragging smooth while waiting for the user's thumb to pause
+    before firing `POST /predict`, avoiding redundant backend spam.
+
+19. What happens if slider reaches max value in What-If?
+    Backend detects `orig + delta > max` and returns `is_applicable: False`
+    ("Maximum boundary reached", difference 0.0) so it never extrapolates.
+
+20. How does a single command run the project?
+    `run.bat` checks Python & Node, auto-trains missing `.pkl` files, installs
+    missing `node_modules`, starts Uvicorn (8000) & Vite (5173), and opens browser.
+
+21. Why is there an "Additional 4-Feature Model" switcher on /predict?
+    To test whether adding 400 Statistics Quest synthetic records (with 27 rows
+    < 55) improves low-score regression across the 4 shared features without
+    modifying the Standard 8-Feature production model or raw CSVs.
+
+22. Why did you convert Tutoring_Sessions into binary `has_tutoring`?
+    Statistics Quest only gives boolean `tutoring` (True/False) without session
+    counts, so inventing counts (0–8) would fabricate data. Coarsening Kaggle's
+    `Tutoring_Sessions > 0` to binary 0/1 avoids synthetic fabrication.
+
+23. Did adding Statistics Quest synthetic records improve `< 55` predictions?
+    No! Adding 320 SQ rows dropped untouched Kaggle R^2 (0.6653 -> 0.6045),
+    worsened Kaggle MAE (1.3052 -> 1.4927), and worsened synthetic `<55` MAE
+    (10.5551 -> 12.3474) due to `Hours_Studied` covariate shift (20.0 vs 4.81
+    hrs/week) and conflicting feature weights.
+================================================================================

@@ -167,3 +167,14 @@ The application includes an automated, rock-solid launcher script:
 1. **Statistical Association vs. Causality:** Regression and logistic weights describe statistical associations within training samples; they do not establish causal intervention guarantees.
 2. **Early Screening Purpose:** Model 2 is designed exclusively as an early screening tool to direct educational support, never as an automated academic gatekeeper or disciplinary instrument.
 3. **Population Scope:** Model 2 reflects Portuguese secondary school structures; applying it to other institutional contexts requires local recalibration and re-estimation.
+
+---
+
+### 8. Additional 4-Feature Harmonized Model & Controlled Synthetic Study (`backend/experimental/`)
+
+To empirically investigate whether synthetic observations below `55` improve low-score prediction without altering the production 8-feature model or raw datasets, an isolated 4-feature pipeline was implemented and evaluated:
+
+- **Additional Dataset:** `data/raw/statistics_quest_student_scores.csv` (`400` deterministic synthetic grade-11 math profiles, `CC0-1.0`, seed `20241022`, containing `27` records `< 55`), split stratified (`80:20`, `random_state=42`) into `320` training and `80` held-out test records (`7,006` merged audit rows saved to `data/processed/student_scores_experimental_merged.csv`).
+- **Four Harmonized Features:** `Previous_Scores` (`prior_score`), `Attendance` (`attendance_pct`), `Hours_Studied` (`study_hours_week`), and lossy binary `has_tutoring` (`Tutoring_Sessions > 0` / `tutoring == True`). Unavailable features (`Sleep_Hours`, `Extracurricular_Activities`, `Access_to_Resources`, `Parental_Involvement`) are strictly excluded rather than fabricated.
+- **Controlled Empirical Finding:** Augmenting `5,284` Kaggle training rows with `320` Statistics Quest rows (`Model C`) degraded untouched Kaggle holdout accuracy relative to a Kaggle-only 4-feature baseline (`Model B`: `R² = 0.6653 -> 0.6045`, `MAE = 1.3052 -> 1.4927`) and degraded synthetic `<55` test error (`MAE = 10.5551 -> 12.3474` on `n=5`, minimum predicted score `62.88`) due to `Hours_Studied` covariate shift (`20.0` vs `4.81 hrs/week`) and incompatible factor slopes.
+- **Full-Stack Delivery & Testing:** Exposed via 3 isolated routes (`GET /experimental/metadata`, `POST /experimental/predict`, `POST /experimental/random-profile`, bringing the API to `12` total routes across `21` Pydantic schemas and `12` `client.js` helpers), rendered in `Predict.jsx` via the **`Additional 4-Feature Model`** (`4-FEATURE` badge) toggle and `ExperimentalPredictorPanel.jsx` (`Additional 4-Feature Harmonized Model`, `MULTI-DATASET` badge) with `step={0.1}` sliders, **Reset**, **Generate Random** (non-leaking profile sampler), and **Dataset & Validation Note**. Verified via `backend/tests/test_experimental.py` (`5 passed`). See [`Dataset_Integration_Report.md`](Dataset_Integration_Report.md) for complete ablation tables.

@@ -10,10 +10,14 @@ from backend.app.schemas import (
     RiskPredictionRequest,
     RiskPredictionResponse,
     RiskRandomProfileResponse,
-    RiskHealthResponse
+    RiskHealthResponse,
+    ExperimentalPredictionRequest,
+    ExperimentalPredictionResponse,
+    ExperimentalRandomProfileResponse
 )
 from backend.app.predictor import predictor_instance
 from backend.risk_model.predictor import risk_predictor_instance
+from backend.experimental.predict import experimental_predictor_instance
 
 router = APIRouter()
 
@@ -104,4 +108,34 @@ def get_risk_random_profile():
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Risk random profile sampling failed: {str(exc)}"
+        )
+
+@router.get("/experimental/metadata")
+def get_experimental_metadata():
+    try:
+        return experimental_predictor_instance.get_metadata()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Experimental model metadata unavailable: {str(exc)}"
+        )
+
+@router.post("/experimental/predict", response_model=ExperimentalPredictionResponse)
+def predict_experimental_score(payload: ExperimentalPredictionRequest):
+    try:
+        return experimental_predictor_instance.predict(payload.model_dump())
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Experimental prediction failed: {str(exc)}"
+        )
+
+@router.post("/experimental/random-profile", response_model=ExperimentalRandomProfileResponse)
+def get_experimental_random_profile():
+    try:
+        return experimental_predictor_instance.sample_random_profile()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Experimental random profile sampling failed: {str(exc)}"
         )
