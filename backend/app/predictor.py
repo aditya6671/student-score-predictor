@@ -61,14 +61,12 @@ class Predictor:
         }
 
     def classify_score(self, score: float) -> tuple[str, str]:
-        if score < 55.0 or score > 100.0:
-            return 'Outside Observed Training Range', 'outside_range'
-        elif score >= 75.0:
+        if score >= 75.0:
             return 'Higher Score Range', 'higher_range'
         elif score >= 60.0:
             return 'Typical Score Range', 'typical_range'
         else:
-            return 'Lower Score Range', 'lower_range'
+            return 'Needs Improvement', 'needs_improvement'
 
     def predict(self, input_dict: Dict[str, Any]) -> Dict[str, Any]:
         if not self.is_ready():

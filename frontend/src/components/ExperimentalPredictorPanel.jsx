@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Layers, Info, Shuffle } from 'lucide-react';
+import { Layers, Info, Shuffle, AlertTriangle } from 'lucide-react';
 import {
   fetchExperimentalMetadata,
   predictExperimentalScore,
@@ -170,6 +170,13 @@ export default function ExperimentalPredictorPanel() {
   }
 
   const isBusy = generating || predicting;
+  const rmseMargin = Number(metadata?.evaluation_metrics?.kaggle_holdout?.rmse || 2.29);
+  const rawScore = result ? result.raw_predicted_score : null;
+  const roundedScore = result ? Math.max(0, Math.min(100, Math.round(result.predicted_score))) : null;
+  const isBelowFloor = rawScore !== null && rawScore < 45;
+  const isAboveSeventy = rawScore !== null && rawScore > 70;
+  const lowEstimate = result ? Math.max(0, Math.round(result.predicted_score - rmseMargin)) : null;
+  const highEstimate = result ? Math.min(100, Math.round(result.predicted_score + rmseMargin)) : null;
 
   return (
     <div style={{
@@ -394,13 +401,41 @@ export default function ExperimentalPredictorPanel() {
                   fontSize: '52px',
                   lineHeight: 1.05,
                   fontWeight: 700,
-                  color: 'var(--color-primary)'
+                  color: isBelowFloor
+                    ? 'var(--color-status-atrisk-text)'
+                    : isAboveSeventy
+                      ? 'var(--color-status-strong-text)'
+                      : 'var(--color-primary)'
                 }}
               >
                 {result ? result.predicted_score.toFixed(2) : '--'}
                 <span style={{ fontSize: '18px', fontWeight: 500, color: 'var(--color-muted-text)' }}> / 100</span>
               </div>
-              <div className="tabular-nums" style={{ fontSize: '12px', color: 'var(--color-muted-text)', marginTop: '6px' }}>
+              <div style={{ marginTop: '10px', marginBottom: '8px', display: 'flex', justifyContent: 'center' }}>
+                {!result ? (
+                  <span className="badge badge-neutral">Calculating estimate...</span>
+                ) : isBelowFloor ? (
+                  <span className="badge badge-atrisk" style={{ fontSize: '12px', fontWeight: 700, padding: '5px 12px', gap: '6px' }}>
+                    <AlertTriangle size={14} />
+                    <span>{`Likely ${roundedScore} / 100 or below`}</span>
+                  </span>
+                ) : isAboveSeventy ? (
+                  <span className="badge badge-strong" style={{ fontSize: '12px', fontWeight: 600, padding: '5px 12px' }}>
+                    {`Likely ${roundedScore} / 100 or above`}
+                  </span>
+                ) : (
+                  <span className="badge badge-neutral" style={{
+                    backgroundColor: 'var(--color-primary-tint)',
+                    color: 'var(--color-primary)',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    padding: '5px 12px'
+                  }}>
+                    {`Likely around ${lowEstimate} – ${highEstimate} / 100`}
+                  </span>
+                )}
+              </div>
+              <div className="tabular-nums" style={{ fontSize: '12px', color: 'var(--color-muted-text)' }}>
                 Raw Model Output: {result ? result.raw_predicted_score.toFixed(2) : '--'}
                 {result?.was_clipped ? ' (clipped to 0-100 display bounds)' : ''}
               </div>

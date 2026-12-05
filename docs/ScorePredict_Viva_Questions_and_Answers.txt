@@ -1497,19 +1497,19 @@ Q137. In `compute_theoretical_ceiling()`, why did line 23 pick `sleep_best = 4.0
 3. How It Relates to ScorePredict: `sleep_best = 4.0 if coef_dict.get(
    'Sleep_Hours', 0.0) < 0 else 10.0` in `backend/ml/train.py` line 23.
 
-Q138. Look closely at `ScoreGauge.jsx` vs `backend/app/predictor.py`: `ScoreGauge`
-      legend shows "Lower Score Range: 50 – 59", while `classify_score()` in
-      `predictor.py` marks scores `< 55.0` as `'Outside Observed Training Range'`.
-      Why is there a small boundary difference between 50 and 55?
-1. Direct Answer: Because the actual minimum `Exam_Score` in the cleaned dataset
-   is `55.0`, `predictor.py` strictly marks anything below `55.0` as outside
-   the observed training range (`< 55.0`), whereas the simplified visual UI
-   legend shows broad round decade bands (`50–59`, `< 50 or > 100`).
-2. Simple Explanation: Noticing small implementation nuances like that shows I
-   genuinely know the code! Backend uses exact empirical min (`55.0`) so it
-   flags extrapolation below observed training data immediately.
-3. How It Relates to ScorePredict: `backend/app/predictor.py` line 64 (`if
-   score < 55.0 or score > 100.0`) vs `ScoreGauge.jsx` line 120.
+Q138. How do the descriptive score bands in `ScoreGauge.jsx` map to
+      `classify_score()` in `backend/app/predictor.py`?
+1. Direct Answer: Both `backend/app/predictor.py` (`classify_score()`) and
+   `ScoreGauge.jsx` partition predicted scores consistently into three non-
+   overlapping score bands: `Higher Score Range` (`>= 75`, displayed `75 – 100`),
+   `Typical Score Range` (`60 – 74`), and `Needs Improvement` (`< 60`, displayed
+   `45 – 59`).
+2. Simple Explanation: Using clear descriptive feedback (`Needs Improvement`)
+   for scores between 45 and 59 keeps dashboard feedback easy for students to
+   understand while still disclosing dataset floor constraints (`min = 55`) in
+   Insights documentation.
+3. How It Relates to ScorePredict: `backend/app/predictor.py` (`classify_score()`)
+   and `frontend/src/components/ScoreGauge.jsx`.
 
 Q139. How do you guarantee zero data leakage when computing slider defaults like
       medians and modes?

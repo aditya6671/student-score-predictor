@@ -181,6 +181,19 @@ def test_api_endpoints_experimental_and_production():
     )
     prod_res = predict_score(prod_req)
     assert len(prod_res['contributions']) == 8
+    low_req = PredictionRequest(
+        Hours_Studied=1.0,
+        Attendance=60.0,
+        Previous_Scores=50.0,
+        Sleep_Hours=10.0,
+        Extracurricular_Activities='No',
+        Tutoring_Sessions=0,
+        Access_to_Resources='Low',
+        Parental_Involvement='Low'
+    )
+    low_res = predict_score(low_req)
+    assert low_res['classification'] == 'Needs Improvement'
+    assert low_res['score_band'] == 'needs_improvement'
 
     risk_req = RiskPredictionRequest(
         age=17,

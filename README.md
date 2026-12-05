@@ -52,7 +52,7 @@ ScorePredict resolves both challenges by coupling an explainable 8-feature conti
 
 - **Real-Time Score Prediction Dashboard (`/predict`):**
   - 5 numerical sliders (`SliderInput`) with dynamic percentage-filled tracks initialized to **training medians**, plus 3 categorical segmented controls initialized to training modes.
-  - Semi-circular SVG **Score Gauge** (`ScoreGauge`) showing rounded/exact scores and descriptive cohort score ranges (`Higher`, `Typical`, `Lower`, `Outside Observed Training Range`).
+  - Semi-circular SVG **Score Gauge** (`ScoreGauge`) showing rounded/exact scores and descriptive score ranges (`Higher Score Range: 75–100`, `Typical Score Range: 60–74`, `Needs Improvement: 45–59`).
   - **Where the Score Comes From (`FactorChart`):** Diverging horizontal bar chart grouping multi-level dummies cleanly into 8 parent bars reconciling `64.63` Baseline + Contributions = Total.
   - **What-If Insights (`WhatIfInsights`):** 8 counterfactual scenario cards running actual `pipeline.predict()` calls within dataset bounds (displaying `"Maximum boundary reached"` when already at ceiling).
   - **Reset & Generate Random:** Restores training medians/modes (`Reset`) or samples a genuine cleaned CSV row via `POST /random-profile` without leaking `Exam_Score`.

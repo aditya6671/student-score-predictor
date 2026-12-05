@@ -7,10 +7,17 @@ export default function ScoreGauge({ score = 0, exactScore = 0, classification =
   const circumference = Math.PI * radius;
   const strokeDashoffset = circumference * (1 - clampedScore / 100);
 
+  const displayClassification =
+    classification === 'Outside Observed Training Range' ||
+    classification === 'Outside Observed Range' ||
+    classification === 'Lower Score Range'
+      ? 'Needs Improvement'
+      : classification;
+
   const getStatusClass = (cls) => {
     if (cls === 'Higher Score Range' || cls === 'Strong') return 'badge-strong';
     if (cls === 'Typical Score Range' || cls === 'On Track') return 'badge-ontrack';
-    if (cls === 'Lower Score Range') return 'badge-neutral';
+    if (cls === 'Needs Improvement') return 'badge-atrisk';
     return 'badge-atrisk';
   };
 
@@ -77,8 +84,8 @@ export default function ScoreGauge({ score = 0, exactScore = 0, classification =
       </div>
 
       <div style={{ marginTop: '8px', marginBottom: '20px' }}>
-        <span className={`badge ${getStatusClass(classification)}`} style={{ padding: '6px 14px', fontSize: '13px' }}>
-          {classification}
+        <span className={`badge ${getStatusClass(displayClassification)}`} style={{ padding: '6px 14px', fontSize: '13px' }}>
+          {displayClassification}
         </span>
       </div>
 
@@ -113,20 +120,11 @@ export default function ScoreGauge({ score = 0, exactScore = 0, classification =
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-muted-text)' }}></span>
-              <span>Lower Score Range</span>
-            </span>
-            <span className="tabular-nums" style={{ color: 'var(--color-muted-text)', fontWeight: 500 }}>
-              50 – 59
-            </span>
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--color-status-atrisk-text)' }}></span>
-              <span>Outside Observed Range</span>
+              <span>Needs Improvement</span>
             </span>
             <span className="tabular-nums" style={{ color: 'var(--color-muted-text)', fontWeight: 500 }}>
-              &lt; 50 or &gt; 100
+              45 – 59
             </span>
           </div>
         </div>
