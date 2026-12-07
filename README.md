@@ -23,9 +23,17 @@ The project consists of two modules:
 
 ## 2. Abstract
 
-Educational institutions track extensive information on study habits, attendance, prior performance, and student support systems, yet intervention often happens reactively after final marks are published. ScorePredict transforms historical educational records into an interactive, transparent web platform designed for self-reflection and academic mentoring.
+ScorePredict transforms historical student data into an interactive machine learning platform for academic performance prediction and early risk identification. It combines predictive modelling, explainable results, and interactive analysis to support academic self-reflection and mentoring.
 
-Upgraded systematically from an initial five-feature linear baseline (`R² = 0.6584`, `MAE = 1.3242` marks) to an eight-feature **Multiple Linear Regression** model incorporating tutoring sessions, educational resource access, and parental involvement, Module 1 achieves **`R² = 0.7515`** (`75.15%` variance explained) and **`MAE = 0.9097` marks** across `1,322` held-out test records (`6,606` cleaned records total). Crucially, data inspection revealed zero scores below `55` marks in the primary dataset, making it unsuitable for learning failure patterns. Rather than merging incompatible datasets, Module 2 introduces a separate **Class-Weighted Logistic Regression** model trained on `395` UCI Mathematics records (`32.91%` failure rate, strictly excluding interim grades `G1` and `G2`). At a calibrated probability cutoff of `0.45`, Module 2 achieves **`72.39%` Balanced Accuracy**, **`73.08%` Recall**, and **`0.7565` ROC-AUC** on `79` stratified test students—outperforming a majority-class `DummyClassifier` baseline (`50.00%` Balanced Accuracy, `0.00%` Recall). Both pipelines are validated via **Pydantic** over **FastAPI** and rendered in a responsive **React + Vite** dashboard.
+The platform consists of two independently trained machine learning pipelines:
+
+- **Module 1 – Score Prediction:** An eight-feature Multiple Linear Regression model, upgraded from an initial five-feature baseline, achieving an **R² score of 0.7515** and **MAE of 0.9097 marks** across 1,322 test records. It also provides factor-wise contribution analysis and live What-If simulations.
+
+- **Module 2 – Risk Assessment:** A class-weighted Logistic Regression model trained on 395 records from the UCI Student Performance (Mathematics) dataset. Using a calibrated probability threshold of 0.45, it achieves **72.39% Balanced Accuracy, 73.08% Recall, and 0.7565 ROC-AUC** for identifying students at academic risk (G3 < 10).
+
+Both models use separate datasets and pipelines to avoid mixing incompatible data. The risk model excludes interim grades G1 and G2 to support early identification before final examinations.
+
+The application is built with **Python, Scikit-learn, FastAPI, Pydantic, React, and Vite**, providing validated prediction APIs and a responsive interactive dashboard.
 
 ---
 
