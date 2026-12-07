@@ -39,11 +39,13 @@ The application is built with **Python, Scikit-learn, FastAPI, Pydantic, React, 
 
 ## 3. Problem Statement
 
-Academic advisors and students face two persistent challenges:
-- **Lack of Quantitative Explainability:** Traditional tracking focuses on post-exam grades and rarely quantifies how controllable behaviors (study hours, attendance, tutoring, resource access) contribute mathematically to estimated marks.
-- **The Skewed-Data Blind Spot:** Single-model educational demos frequently train Linear Regression on high-scoring cohorts (`Exam_Score >= 55`) and wrongly label low predictions as "At Risk" despite having zero failing training examples—or improperly combine incompatible CSV datasets.
+Academic advisors and students face two key challenges:
 
-ScorePredict resolves both challenges by coupling an explainable 8-feature continuous score estimator with an independent, early-stage pre-examination pass/fail classifier.
+- **Lack of Quantitative Explainability:** Traditional academic tracking focuses mainly on post-examination grades and provides limited insight into how controllable factors such as study hours, attendance, tutoring, and access to educational resources contribute to predicted scores.
+
+- **The Skewed-Data Blind Spot:** Many educational prediction projects train Linear Regression models on datasets containing only high-scoring students (`Exam_Score >= 55`). Such models have no actual failing examples to learn from, making them unsuitable for reliable failure-risk identification. Combining incompatible datasets to overcome this limitation can also lead to misleading results.
+
+**ScorePredict addresses these challenges** through two independent machine learning models: an explainable 8-feature score prediction model and a separate pre-examination pass/fail risk classifier. This approach keeps score estimation and academic risk assessment distinct while providing more meaningful predictions and insights.
 
 ---
 
