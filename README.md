@@ -12,11 +12,13 @@
 
 ## 1. Project Introduction
 
-**ScorePredict** is an explainable, end-to-end academic machine learning engineering application built with **Python**, **Scikit-learn**, **FastAPI**, and **React**. It addresses student performance analysis through two independent, purposefully separated machine learning modules:
+**ScorePredict** is an end-to-end academic performance analysis and prediction platform built using **Python, Scikit-learn, FastAPI, and React**. It combines two independent machine learning models to help predict student examination scores and identify potential academic risks.
 
-1. **Module 1 — Examination Score Prediction (`Predict Score`):** An eight-feature **Multiple Linear Regression** pipeline predicting continuous examination performance (`0–100` scale) with exact mathematical factor contribution decomposition and live What-If scenario simulation.
-2. **Module 2 — Academic Risk Screening (`Risk Assessment`):** A class-weighted **Logistic Regression** early-warning classifier trained on the benchmark **UCI Student Performance (Mathematics)** dataset to identify students who may benefit from proactive academic support (`G3 < 10`) before final examinations.
+The project consists of two modules:
 
+1. **Examination Score Prediction (`Predict Score`):** Uses Multiple Linear Regression with eight input features to predict examination scores on a 0–100 scale. It also provides factor-wise contribution analysis and What-If simulations to understand how changes in inputs affect predicted scores.
+
+2. **Academic Risk Assessment (`Risk Assessment`):** Uses class-weighted Logistic Regression, trained on the UCI Student Performance (Mathematics) dataset, to identify students who may be at academic risk (G3 below 10) and could benefit from early academic support.
 ---
 
 ## 2. Abstract
