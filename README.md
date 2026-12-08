@@ -1,4 +1,4 @@
-# ScorePredict — Student Performance Score Predictor & Academic Risk Assessment System
+# ScorePredict — Student Performance Score Predictor & Academic Risk Assessment System.
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/aiyaniqbal/student-score-predictor)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
@@ -9,8 +9,7 @@
 > **Public Repository:** [https://github.com/aiyaniqbal/student-score-predictor](https://github.com/aiyaniqbal/student-score-predictor)
 
 ---
-
-## 1. Project Introduction
+## 1 𝖯𝗋𝗈𝗃𝖾𝖼𝗍 𝖨𝗇𝗍𝗋𝗈𝖽𝗎𝖼𝗍𝗂𝗈𝗇
 
 **ScorePredict** is an end-to-end academic performance analysis and prediction platform built using **Python, Scikit-learn, FastAPI, and React**. It combines two independent machine learning models to help predict student examination scores and identify potential academic risks.
 
