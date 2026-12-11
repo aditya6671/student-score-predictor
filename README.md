@@ -1,4 +1,4 @@
-# **𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲ — 𝙎̲𝙩̲𝙪̲𝙙̲𝙚̲𝙣̲𝙩̲ 𝙋̲𝙚̲𝙧̲𝙛̲𝙤̲𝙧̲𝙢̲𝙖̲𝙣̲𝙘̲𝙚̲ 𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲ 𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲𝙤̲𝙧̲ & 𝘼̲𝙘̲𝙖̲𝙙̲𝙚̲𝙢̲𝙞̲𝙘̲ 𝙍̲𝙞̲𝙨̲𝙠̲ 𝘼̲𝙨̲𝙨̲𝙚̲𝙨̲𝙨̲𝙢̲𝙚̲𝙣̲𝙩̲ 𝙎̲𝙮̲𝙨̲𝙩̲𝙚̲𝙢̲**
+# **𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲ — 𝙎̲𝙩̲𝙪̲𝙙̲𝙚̲𝙣̲𝙩̲ 𝙋̲𝙚̲𝙧̲𝙛̲𝙤̲𝙧̲𝙢̲𝙖̲𝙣̲𝙘̲𝙚̲ 𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲ 𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲𝙤̲𝙧̲ & 𝘼̲𝙘̲𝙖̲𝙙̲𝙚̲𝙢̲𝙞̲𝙘̲ 𝙍̲𝙞̲𝙨̲𝙠̲ 𝘼̲𝙨̲𝙨̲𝙚̲𝙨̲𝙨̲𝙢̲𝙚̲𝙣̲𝙩̲ 𝙎̲𝙮̲𝙨̲𝙩̲𝙚̲𝙢̲** :->
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/aiyaniqbal/student-score-predictor)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
