@@ -9,7 +9,7 @@
 > **Public Repository:** [https://github.com/aiyaniqbal/student-score-predictor](https://github.com/aiyaniqbal/student-score-predictor)
 
 ---
-## 1 𝖯𝗋𝗈𝗃𝖾𝖼𝗍 𝖨𝗇𝗍𝗋𝗈𝖽𝗎𝖼𝗍𝗂𝗈𝗇
+## 1 ### <u>𝙿𝚛𝚘𝚓𝚎𝚌𝚝 𝙸𝚗𝚝𝚛𝚘𝚍𝚞𝚌𝚝𝚒𝚘𝚗 :-></u>
 
 **ScorePredict** is an end-to-end academic performance analysis and prediction platform built using **Python, Scikit-learn, FastAPI, and React**. It combines two independent machine learning models to help predict student examination scores and identify potential academic risks.
 
