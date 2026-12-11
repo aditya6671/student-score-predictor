@@ -1,4 +1,4 @@
-# ScorePredict — Student Performance Score Predictor & Academic Risk Assessment System.
+# **𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲ — 𝙎̲𝙩̲𝙪̲𝙙̲𝙚̲𝙣̲𝙩̲ 𝙋̲𝙚̲𝙧̲𝙛̲𝙤̲𝙧̲𝙢̲𝙖̲𝙣̲𝙘̲𝙚̲ 𝙎̲𝙘̲𝙤̲𝙧̲𝙚̲ 𝙋̲𝙧̲𝙚̲𝙙̲𝙞̲𝙘̲𝙩̲𝙤̲𝙧̲ & 𝘼̲𝙘̲𝙖̲𝙙̲𝙚̲𝙢̲𝙞̲𝙘̲ 𝙍̲𝙞̲𝙨̲𝙠̲ 𝘼̲𝙨̲𝙨̲𝙚̲𝙨̲𝙨̲𝙢̲𝙚̲𝙣̲𝙩̲ 𝙎̲𝙮̲𝙨̲𝙩̲𝙚̲𝙢̲**
 
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-181717?style=flat&logo=github)](https://github.com/aiyaniqbal/student-score-predictor)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat&logo=python&logoColor=white)](https://www.python.org/)
@@ -59,7 +59,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 5. Key Features
+## 𝟱] 𝙺̲𝚎̲𝚢̲ 𝙵̲𝚎̲𝚊̲𝚝̲𝚞̲𝚛̲𝚎̲𝚜̲ :
 
 - **Real-Time Score Prediction Dashboard (`/predict`):**
   - 5 numerical sliders (`SliderInput`) with dynamic percentage-filled tracks initialized to **training medians**, plus 3 categorical segmented controls initialized to training modes.
@@ -80,7 +80,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 6. Technologies Used & Their Purposes
+## 𝟲] 𝚃̲𝚎̲𝚌̲𝚑̲𝚗̲𝚘̲𝚕̲𝚘̲𝚐̲𝚒̲𝚎̲𝚜̲ 𝚄̲𝚜̲𝚎̲𝚍̲ & 𝚃̲𝚑̲𝚎̲𝚒̲𝚛̲ 𝙿̲𝚞̲𝚛̲𝚙̲𝚘̲𝚜̲𝚎̲𝚜̲ :
 
 | Layer | Technology | Version / Constraint | Purpose in ScorePredict |
 | :--- | :--- | :--- | :--- |
@@ -97,7 +97,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 7. Dataset Information
+## 𝟳] 𝙳̲𝚊̲𝚝̲𝚊̲𝚜̲𝚎̲𝚝̲ 𝙸̲𝚗̲𝚏̲𝚘̲𝚛̲𝚖̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲ :
 
 | Property | Dataset 1: Student Performance Factors | Dataset 2: UCI Student Performance (Mathematics) |
 | :--- | :--- | :--- |
@@ -111,7 +111,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 8. Model Descriptions & Equations
+## 𝟴] 𝙼̲𝚘̲𝚍̲𝚎̲𝚕̲ 𝙳̲𝚎̲𝚜̲𝚌̲𝚛̲𝚒̲𝚙̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ & 𝙴̲𝚚̲𝚞̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ :
 
 ### Module 1: Eight-Feature Multiple Linear Regression (`backend/ml/`)
 - **Selected Input Features (8):**
@@ -142,8 +142,8 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 9. Methodology & System Architecture
-
+## 𝟵] 𝙼̲𝚎̲𝚝̲𝚑̲𝚘̲𝚍̲𝚘̲𝚕̲𝚘̲𝚐̲𝚢̲ & 𝚂̲𝚢̲𝚜̲𝚝̲𝚎̲𝚖̲ 𝙰̲𝚛̲𝚌̲𝚑̲𝚒̲𝚝̲𝚎̲𝚌̲𝚝̲𝚞̲𝚛̲𝚎̲ :
+ 
 ```
 [DS1 CSV (6,606)] -> backend/ml/preprocess.py -> Pipeline(Scaler+OHE+LinearReg) -> linear_model.pkl
                                                                                         |
@@ -158,7 +158,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 10. Actual Verified Evaluation Metrics
+## 𝟭𝟬] 𝙰̲𝚌̲𝚝̲𝚞̲𝚊̲𝚕̲ 𝚅̲𝚎̲𝚛̲𝚒̲𝚏̲𝚒̲𝚎̲𝚍̲ 𝙴̲𝚟̲𝚊̲𝚕̲𝚞̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲ 𝙼̲𝚎̲𝚝̲𝚛̲𝚒̲𝚌̲𝚜̲ :
 
 > *Note: In regression, $R^2$ represents proportion of variance explained, **not** classification accuracy.*
 
@@ -227,7 +227,7 @@ For complete details, see [`docs/Dataset_Integration_Report.md`](docs/Dataset_In
 
 ---
 
-## 11. Installation & Execution Instructions
+## 𝟭𝟭] 𝙸̲𝚗̲𝚜̲𝚝̲𝚊̲𝚕̲𝚕̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲ & 𝙴̲𝚡̲𝚎̲𝚌̲𝚞̲𝚝̲𝚒̲𝚘̲𝚗̲ 𝙸̲𝚗̲𝚜̲𝚝̲𝚛̲𝚞̲𝚌̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ :
 
 ### Prerequisites
 - **Python 3.10+** and **pip**
@@ -262,7 +262,7 @@ npm run dev
 
 ---
 
-## 12. API Endpoints
+## 𝟭𝟮] 𝙰̲𝙿̲𝙸̲ 𝙴̲𝚗̲𝚍̲𝚙̲𝚘̲𝚒̲𝚗̲𝚝̲𝚜̲ :
 
 All **12** routes are mounted both at root (`/`) and under `/api` (e.g., `/predict` and `/api/predict`):
 
@@ -283,7 +283,7 @@ All **12** routes are mounted both at root (`/`) and under `/api` (e.g., `/predi
 
 ---
 
-## 13. Project File Structure
+## 𝟭𝟯] 𝙿̲𝚛̲𝚘̲𝚓̲𝚎̲𝚌̲𝚝̲ 𝙵̲𝚒̲𝚕̲𝚎̲ 𝚂̲𝚝̲𝚛̲𝚞̲𝚌̲𝚝̲𝚞̲𝚛̲𝚎̲ :
 
 ```
 student-score-predictor/
@@ -373,7 +373,7 @@ student-score-predictor/
 
 ---
 
-## 14. Limitations & Ethical Considerations
+## 𝟭𝟰] 𝙻̲𝚒̲𝚖̲𝚒̲𝚝̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ & 𝙴̲𝚝̲𝚑̲𝚒̲𝚌̲𝚊̲𝚕̲ 𝙲̲𝚘̲𝚗̲𝚜̲𝚒̲𝚍̲𝚎̲𝚛̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ :
 
 - **Association vs. Causality:** Regression slopes and logistic odds ratios capture empirical associations in historical datasets; they do not guarantee causal outcomes (e.g., `schoolsup` positively correlates with risk due to remedial selection bias).
 - **Linear Additive Assumptions:** Module 1 assumes additive feature impacts and cannot capture complex non-linear interactions.
@@ -383,7 +383,7 @@ student-score-predictor/
 
 ---
 
-## 15. Future Scope
+## 𝟭𝟱] 𝙵̲𝚞̲𝚝̲𝚞̲𝚛̲𝚎̲ 𝚂̲𝚌̲𝚘̲𝚙̲𝚎̲ :
 
 - Collect longitudinal local institutional datasets (LMS engagement, lab attendance, quiz scores) for multi-batch temporal validation.
 - Benchmark regularized linear models (`Ridge`/`Lasso`) and non-linear ensembles (`RandomForest`, `GradientBoosting`/`XGBoost`) with **SHAP** explainability.
@@ -392,7 +392,7 @@ student-score-predictor/
 
 ---
 
-## 16. Dataset Citations
+## 𝟭𝟲. 𝙳̲𝚊̲𝚝̲𝚊̲𝚜̲𝚎̲𝚝̲ 𝙲̲𝚒̲𝚝̲𝚊̲𝚝̲𝚒̲𝚘̲𝚗̲𝚜̲ :
 
 1. **Dataset 1 (Score Prediction):** Nguyen, L. *Student Performance Factors*. Kaggle. [https://www.kaggle.com/datasets/lainguyn123/student-performance-factors](https://www.kaggle.com/datasets/lainguyn123/student-performance-factors)
 2. **Dataset 2 (Academic Risk Screening):** Cortez, P., & Silva, A. (2008). *Student Performance*. UCI Machine Learning Repository. DOI: [10.24432/C5TG7T](https://doi.org/10.24432/C5TG7T) (Licensed under CC BY 4.0).
