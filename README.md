@@ -9,7 +9,7 @@
 > **Public Repository:** [https://github.com/aiyaniqbal/student-score-predictor](https://github.com/aiyaniqbal/student-score-predictor)
 
 ---
-### 𝙿̲𝚛̲𝚘̲𝚓̲𝚎̲𝚌̲𝚝̲ 𝙸̲𝚗̲𝚝̲𝚛̲𝚘̲𝚍̲𝚞̲𝚌̲𝚝̲𝚒̲𝚘̲𝚗̲ :->
+### 1} 𝙿̲𝚛̲𝚘̲𝚓̲𝚎̲𝚌̲𝚝̲ 𝙸̲𝚗̲𝚝̲𝚛̲𝚘̲𝚍̲𝚞̲𝚌̲𝚝̲𝚒̲𝚘̲𝚗̲ :->
 
 **ScorePredict** is an end-to-end academic performance analysis and prediction platform built using **Python, Scikit-learn, FastAPI, and React**. It combines two independent machine learning models to help predict student examination scores and identify potential academic risks.
 
@@ -20,7 +20,7 @@ The project consists of two modules:
 2. **Academic Risk Assessment (`Risk Assessment`):** Uses class-weighted Logistic Regression, trained on the UCI Student Performance (Mathematics) dataset, to identify students who may be at academic risk (G3 below 10) and could benefit from early academic support.
 ---
 
-## 2. Abstract
+## 𝟮. 𝙰̲𝚋̲𝚜̲𝚝̲𝚛̲𝚊̲𝚌̲𝚝̲
 
 ScorePredict transforms historical student data into an interactive machine learning platform for academic performance prediction and early risk identification. It combines predictive modelling, explainable results, and interactive analysis to support academic self-reflection and mentoring.
 
