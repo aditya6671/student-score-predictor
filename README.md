@@ -9,7 +9,7 @@
 > **Public Repository:** [https://github.com/aiyaniqbal/student-score-predictor](https://github.com/aiyaniqbal/student-score-predictor)
 
 ---
-### 1} 𝙿̲𝚛̲𝚘̲𝚓̲𝚎̲𝚌̲𝚝̲ 𝙸̲𝚗̲𝚝̲𝚛̲𝚘̲𝚍̲𝚞̲𝚌̲𝚝̲𝚒̲𝚘̲𝚗̲ :->
+### 1] 𝙿̲𝚛̲𝚘̲𝚓̲𝚎̲𝚌̲𝚝̲ 𝙸̲𝚗̲𝚝̲𝚛̲𝚘̲𝚍̲𝚞̲𝚌̲𝚝̲𝚒̲𝚘̲𝚗̲ :
 
 **ScorePredict** is an end-to-end academic performance analysis and prediction platform built using **Python, Scikit-learn, FastAPI, and React**. It combines two independent machine learning models to help predict student examination scores and identify potential academic risks.
 
@@ -20,7 +20,7 @@ The project consists of two modules:
 2. **Academic Risk Assessment (`Risk Assessment`):** Uses class-weighted Logistic Regression, trained on the UCI Student Performance (Mathematics) dataset, to identify students who may be at academic risk (G3 below 10) and could benefit from early academic support.
 ---
 
-## 𝟮. 𝙰̲𝚋̲𝚜̲𝚝̲𝚛̲𝚊̲𝚌̲𝚝̲
+## 𝟮] 𝙰̲𝚋̲𝚜̲𝚝̲𝚛̲𝚊̲𝚌̲𝚝̲ :
 
 ScorePredict transforms historical student data into an interactive machine learning platform for academic performance prediction and early risk identification. It combines predictive modelling, explainable results, and interactive analysis to support academic self-reflection and mentoring.
 
@@ -36,7 +36,7 @@ The application is built with **Python, Scikit-learn, FastAPI, Pydantic, React, 
 
 ---
 
-## 3. Problem Statement
+## 𝟯] 𝙿̲𝚛̲𝚘̲𝚋̲𝚕̲𝚎̲𝚖̲ 𝚂̲𝚝̲𝚊̲𝚝̲𝚎̲𝚖̲𝚎̲𝚗̲𝚝̲ :
 
 Academic advisors and students face two key challenges:
 
@@ -48,7 +48,7 @@ Academic advisors and students face two key challenges:
 
 ---
 
-## 4. Objectives
+## 𝟰] 𝙾̲𝚋̲𝚓̲𝚎̲𝚌̲𝚝̲𝚒̲𝚟̲𝚎̲𝚜̲ :
 
 1. **Maintain Strict Dataset Independence:** Process and evaluate `StudentPerformanceFactors.csv` and UCI `student-mat.csv` through completely separate preprocessing, training, and inference pipelines.
 2. **Prevent Data Leakage:** Wrap `StandardScaler` and `OneHotEncoder(drop='first')` inside Scikit-learn `Pipeline` objects fit exclusively on `X_train`, and derive all UI slider defaults/bounds strictly from training splits.
